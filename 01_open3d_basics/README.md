@@ -205,22 +205,22 @@ cd src
 各サンプルは以下のように実行できます。
 
 ```bash
-python create_point_cloud.py
-python load_point_cloud.py
-python visualize_point_cloud.py
-python voxel_downsample.py
-python estimate_normals.py
-python crop_point_cloud.py
-python transform_point_cloud.py
-python compute_bounding_box.py
-python nearest_neighbor.py
-python icp_registration.py
+pixi run python create_point_cloud.py
+pixi run python load_point_cloud.py
+pixi run python visualize_point_cloud.py
+pixi run python voxel_downsample.py
+pixi run python estimate_normals.py
+pixi run python crop_point_cloud.py
+pixi run python transform_point_cloud.py
+pixi run python compute_bounding_box.py
+pixi run python nearest_neighbor.py
+pixi run python icp_registration.py
 ```
 
 すべてまとめて実行する場合は、
 
 ```bash
-python run_all.py
+pixi run python run_all.py
 ```
 
 ---

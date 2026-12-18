@@ -116,8 +116,10 @@ Embedding同士の距離を比較することで、
 
 # Embedding生成
 
+各コマンドは、この章の `src` ディレクトリで実行します。
+
 ```
-python build_embeddings.py
+pixi run python build_embeddings.py
 ```
 
 生成されるファイル
@@ -171,7 +173,7 @@ outputs/
 # FAISS Index作成
 
 ```
-python build_faiss_index.py
+pixi run python build_faiss_index.py
 ```
 
 生成されるファイル
@@ -189,7 +191,7 @@ outputs/
 # 類似検索
 
 ```
-python search.py
+pixi run python search.py
 ```
 
 例
@@ -209,7 +211,7 @@ Query Label : chair
 # 検索結果の可視化
 
 ```
-python visualize_search.py
+pixi run python visualize_search.py
 ```
 
 表示内容

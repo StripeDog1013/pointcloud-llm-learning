@@ -279,18 +279,18 @@ cd src
 個別実行
 
 ```bash
-python dataset.py
-python model.py
-python visualize_samples.py
-python train.py
-python evaluate.py
-python inference.py
+pixi run python dataset.py
+pixi run python model.py
+pixi run python visualize_samples.py
+pixi run python train.py
+pixi run python evaluate.py
+pixi run python inference.py
 ```
 
 まとめて実行
 
 ```bash
-python run_all.py
+pixi run python run_all.py
 ```
 
 ---

@@ -125,8 +125,10 @@ Encoderで特徴を抽出し、Decoderで元の点数まで特徴を復元しま
 
 # 学習
 
+各コマンドは、この章の `src` ディレクトリで実行します。
+
 ```bash
-python train.py
+pixi run python train.py
 ```
 
 実行内容
@@ -155,7 +157,7 @@ Checkpointは
 # 評価
 
 ```bash
-python evaluate.py
+pixi run python evaluate.py
 ```
 
 出力例
@@ -176,19 +178,19 @@ Category mIoU
 テストデータ
 
 ```bash
-python inference.py
+pixi run python inference.py
 ```
 
 指定サンプル
 
 ```bash
-python inference.py --index 10
+pixi run python inference.py --index 10
 ```
 
 自前点群
 
 ```bash
-python inference.py \
+pixi run python inference.py \
     --input sample.ply \
     --category Chair
 ```
@@ -206,7 +208,7 @@ python inference.py \
 # データセット可視化
 
 ```bash
-python visualize_samples.py
+pixi run python visualize_samples.py
 ```
 
 表示内容
@@ -220,7 +222,7 @@ python visualize_samples.py
 # 推論結果可視化
 
 ```bash
-python visualize_prediction.py
+pixi run python visualize_prediction.py
 ```
 
 表示内容

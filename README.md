@@ -1,1 +1,50 @@
 # pointcloud-llm-learning
+
+点群処理、深層学習、FAISSによる類似検索、LLM・RAGを学習するプロジェクトです。
+
+## 環境構築（pixi）
+
+リポジトリのルートディレクトリで実行してください。Python 3.12 と依存ライブラリが `.pixi/envs/default` にセットアップされます。
+
+```bash
+pixi install --locked
+```
+
+- macOS（Apple Silicon）では PyTorch の MPS を利用できます。
+- Linux（x86_64）・Windows（x64）のデフォルト環境はCPU向けです。
+- FAISS は `faiss-cpu` を使用します。Windows の環境には `torchaudio` は含まれません。
+
+Linux または Windows の NVIDIA GPU で学習する場合は、CUDA 12.6 対応の環境を使用できます。対応ドライバーが必要です。
+
+```bash
+pixi install --locked -e cuda
+pixi run -e cuda check-env
+```
+
+## 実行方法
+
+各章の `src` ディレクトリをカレントディレクトリにして実行します。データ、モデル、出力先の設定は `src` からの相対パスを使用しています。
+
+環境チェック（初回は Hugging Face のモデルをダウンロードします）
+
+```bash
+pixi run check-env
+```
+
+点群検索の可視化（`07_pointcloud_embedding_faiss/src/config.py` の `DATASET_TYPE` に対応するデータセットと Embedding を事前に用意してください）
+
+```bash
+pixi run build-faiss-index
+pixi run visualize-search
+```
+
+各章の `src` に移動して `pixi run python スクリプト名.py` を実行することもできます。
+CUDA 環境で実行する場合は `pixi run -e cuda python スクリプト名.py` を使用します。
+
+JupyterLab を使用する場合はルートディレクトリで実行します。
+
+```bash
+pixi run jupyter lab
+```
+
+VS Code では `Python: Select Interpreter` から `.pixi/envs/default/bin/python`（Windows の場合は `.pixi/envs/default/python.exe`）を選択し、スクリプトのあるディレクトリで実行してください。

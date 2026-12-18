@@ -326,10 +326,12 @@ decode()
 回答
 ```
 
+各コマンドは、この章の `src` ディレクトリで実行します。
+
 LLM単体の動作確認は、
 
 ```bash
-python llm.py
+pixi run python llm.py
 ```
 
 で実行できます。
@@ -377,7 +379,7 @@ RAGResult
 ## Point Cloud RAGの実行
 
 ```bash
-python query.py
+pixi run python query.py
 ```
 
 Dataset Indexを指定します。
@@ -438,7 +440,7 @@ LLM Answer
 ## 検索結果の可視化
 
 ```bash
-python visualize_result.py
+pixi run python visualize_result.py
 ```
 
 Open3D上で、
