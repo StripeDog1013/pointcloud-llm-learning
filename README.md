@@ -58,3 +58,10 @@ VS Code では `Python: Select Interpreter` から `.pixi/envs/default/bin/pytho
 | [09 Point Cloud Captioning](09_pointcloud_captioning/README.md) | 直方体の形や寸法を説明する | `pixi run caption --index 1` |
 | [10 Point Cloud VQA](10_pointcloud_vqa/README.md) | 円柱の長い軸を質問する | `pixi run vqa --index 2 -q "最も長い軸は？"` |
 | [11 Point Cloud Agent](11_pointcloud_agent/README.md) | 質問に応じて計測・分類・検索を行う | `pixi run pointcloud-agent` |
+| [12 Multimodal 3D LLM](12_multimodal_3d_llm/README.md) | 点群と質問を入力するモデルを学習・評価・推論する | `pixi run multimodal-3d-llm` |
+
+09〜11は標準でルールを使い、`--llm` を付けると08のローカルLLMで文章を生成します。12は標準で小型Transformerを学習し、`--llm` を付けると事前学習済みLLMの重みを固定して点群側を学習します。初回の `--llm` 実行時はモデルの取得が必要です。
+
+詳細なコマンド、ModelNet10/40の準備、JSON出力の読み方は各章のREADMEを参照してください。上のタスクに渡すファイルの相対パスは各章の `src` が基準です。
+
+09〜12の自動テストは `pixi run test-point-language` で実行できます。CPUと合成点群を使用します。

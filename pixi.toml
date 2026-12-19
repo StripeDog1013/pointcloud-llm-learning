@@ -65,3 +65,10 @@ visualize-search = { cmd = "python visualize_search.py", cwd = "07_pointcloud_em
 caption = { cmd = "python caption.py", cwd = "09_pointcloud_captioning/src" }
 vqa = { cmd = "python query.py", cwd = "10_pointcloud_vqa/src" }
 pointcloud-agent = { cmd = "python query.py", cwd = "11_pointcloud_agent/src" }
+multimodal-3d-llm = { cmd = "python run_all.py", cwd = "12_multimodal_3d_llm/src" }
+test-point-language = """
+python 09_pointcloud_captioning/src/test_caption.py && \
+python 10_pointcloud_vqa/src/test_vqa.py && \
+python 11_pointcloud_agent/src/test_agent.py && \
+python 12_multimodal_3d_llm/src/test_model.py
+"""
