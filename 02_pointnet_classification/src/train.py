@@ -4,8 +4,6 @@ train.py
 PointNet分類モデルの学習
 """
 
-from pathlib import Path
-
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -14,6 +12,7 @@ from config import (
     DATASET_TYPE,
     BATCH_SIZE,
     CHECKPOINT_DIR,
+    CHECKPOINT_NAME,
     EPOCHS,
     LEARNING_RATE,
     MODEL_NAME,
@@ -151,12 +150,8 @@ def main():
 
     print(f"Saved train params : {log_path}")
 
-    best_accuracy = 0.0
-    best_checkpoint_path = (
-        Path(checkpoint_dir) / "pointnet_best_10.pth"
-        if DATASET_TYPE == "modelnet10"
-        else Path(checkpoint_dir) / "pointnet_best_40.pth"
-    )
+    best_accuracy = -1.0  # 初回の正解率が0でも保存する
+    best_checkpoint_path = checkpoint_dir / CHECKPOINT_NAME
 
     print_subheader("Start Training")
 

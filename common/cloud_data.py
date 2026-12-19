@@ -7,9 +7,11 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from common.modelnet import ModelNetSplit, modelnet_names, modelnet_root
 from common.path_utils import get_project_root
 from common.point_io import load_point_cloud
 from common.point_utils import normalize_points_numpy, sample_points_numpy
+from common.train_utils import load_checkpoint
 
 ROOT = get_project_root()
 SECTION07 = ROOT / "07_pointcloud_embedding_faiss"
@@ -65,20 +67,17 @@ def read_xyz(path: Path) -> np.ndarray:
 def class_names(dataset: str) -> tuple[str, ...]:
     if dataset == "demo":
         return DEMO_NAMES
-    module = import_module(f"{RAG}.dataset")
-    return tuple(getattr(module, f"{dataset.upper()}_CLASS_NAMES"))
+    return tuple(modelnet_names(dataset))
 
 
 def test_points(dataset: str, index: int) -> np.ndarray:
     """02のデータからtestの点群だけを返す。正解ラベルは推論に渡さない。"""
-    root = ROOT / "02_pointnet_classification/data" / f"ModelNet{dataset.removeprefix('modelnet')}"
+    root = modelnet_root(dataset)
     if not all((root / "processed" / f).is_file() for f in ("training.pt", "test.pt")) or not all(
         (root / "raw" / name).is_dir() for name in class_names(dataset)
     ):
         raise FileNotFoundError(f"02でデータを準備してください。{root}")
-    samples = import_module(f"{RAG}.dataset").ModelNetDataset(
-        root, dataset, "test", NUM_POINTS
-    )
+    samples = ModelNetSplit(root, dataset, "test", NUM_POINTS)
     if not 0 <= index < len(samples):
         raise ValueError(f"testのindexは0〜{len(samples) - 1}です。")
     xyz, _ = samples[index]
@@ -95,9 +94,7 @@ def encode_pointnet(
     if not path.is_file():
         raise FileNotFoundError(f"03で{dataset}を学習してください。{path}")
     model = import_module(f"{RAG}.model").PointNet2Classifier(num_classes=len(names))
-    weights = torch.load(path, map_location="cpu", weights_only=True)
-    state = weights.get("model_state_dict", weights.get("state_dict", weights.get("model", weights)))
-    model.load_state_dict({k.removeprefix("module."): v for k, v in state.items()})
+    load_checkpoint(model, None, path)
     model.to(device).eval()
 
     if len(xyz) != NUM_POINTS:

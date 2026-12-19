@@ -7,6 +7,7 @@ point_io.py
     .pcd
     .las
     .laz
+    .off（load_pointsで頂点座標を読み込む）
 """
 
 from pathlib import Path
@@ -124,7 +125,8 @@ def save_point_cloud(
 
     else:
         raise ValueError(f"Unsupported point cloud format: {suffix}")
-    
+
+
 def print_point_cloud_info(point_cloud: o3d.geometry.PointCloud) -> None:
     """
     点群情報を表示する。
@@ -132,3 +134,40 @@ def print_point_cloud_info(point_cloud: o3d.geometry.PointCloud) -> None:
     print(f"Number of points : {len(point_cloud.points)}")
     print(f"Has normals      : {point_cloud.has_normals()}")
     print(f"Has colors       : {point_cloud.has_colors()}")
+
+
+def load_off_points(file_path: str | Path) -> np.ndarray:
+    """OFFと頂点数が同じ行にあるModelNetファイルにも対応する。"""
+    path = Path(file_path)
+    with path.open(encoding="utf-8", errors="ignore") as f:
+        # 空行・コメントを読み飛ばす。EOF時にはループを終了する。
+        lines = (line.partition("#")[0].strip() for line in f)
+        rows = (line for line in lines if line)
+        header = next(rows, "")
+        if not header.startswith("OFF"):
+            raise ValueError(f"Invalid OFF header: {path}")
+        counts = header[3:].strip() or next(rows, "")
+        if not counts or not counts.split()[0].isdigit():
+            raise ValueError(f"Invalid OFF vertex count: {path}")
+        count = int(counts.split()[0])
+        if count <= 0:
+            raise ValueError(f"Point cloud has no points: {path}")
+        vertices = []
+        for _ in range(count):
+            values = next(rows, "").split()
+            if len(values) < 3:
+                raise ValueError(f"Invalid or missing OFF vertex: {path}")
+            vertices.append(values[:3])
+    return np.asarray(vertices, dtype=np.float32)
+
+
+def load_points(file_path: str | Path) -> np.ndarray:
+    """点群またはOFFメッシュの頂点をXYZ配列にする。"""
+    if Path(file_path).suffix.lower() == ".off":
+        points = load_off_points(file_path)
+    else:
+        # 測量座標は中心化するまで倍精度を保つ。
+        points = np.asarray(load_point_cloud(file_path).points)
+    if not np.isfinite(points).all():
+        raise ValueError(f"Coordinates must be finite: {file_path}")
+    return points

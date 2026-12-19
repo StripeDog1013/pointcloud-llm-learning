@@ -1,85 +1,26 @@
-"""
-evaluate.py
+"""学習済みPointNet分類モデルの評価。"""
 
-学習済みPointNet分類モデルの評価
-"""
-
-from pathlib import Path
-
-import torch
 import torch.nn as nn
-from tqdm import tqdm
 
-from config import (
-    DATASET_TYPE,
-    CHECKPOINT_DIR,
-    CUDA_ID,
-    NUM_CLASSES,
-)
+from config import CHECKPOINT_DIR, CHECKPOINT_NAME, CUDA_ID, DATASET_TYPE, NUM_CLASSES
 from dataset import get_dataloaders
-from device import get_device, print_device_info
-from model import (
-    PointNetClassifier,
-    feature_transform_regularizer,
-)
-from utils import (
-    calculate_accuracy,
-    load_checkpoint,
-    print_header,
-    print_subheader,
-    timer,
-)
+from model import PointNetClassifier, feature_transform_regularizer
+from common.classification import checkpoint_for_read, evaluate_classifier
+from common.device import get_device, print_device_info
+from common.run_utils import timer
+from common.train_utils import load_checkpoint
+from common.utils import print_header, print_subheader
 
 
 REGULARIZATION_WEIGHT = 0.001
 
 
-def evaluate(
-    model,
-    dataloader,
-    criterion,
-    device,
-):
-    model.eval()
+def evaluate(model, dataloader, criterion, device):
+    def regularization(output):
+        _, _, transform = output
+        return REGULARIZATION_WEIGHT * feature_transform_regularizer(transform)
 
-    total_loss = 0.0
-    total_accuracy = 0.0
-
-    progress_bar = tqdm(
-        dataloader
-    )
-    
-    with torch.no_grad():
-        for points, labels in progress_bar:
-            points = points.to(device)
-            labels = labels.to(device)
-
-            logits, _, feature_transform = model(points)
-
-            classification_loss = criterion(logits, labels)
-            regularization_loss = feature_transform_regularizer(
-                feature_transform
-            )
-
-            loss = (
-                classification_loss
-                + REGULARIZATION_WEIGHT * regularization_loss
-            )
-
-            accuracy = calculate_accuracy(logits, labels)
-
-            total_loss += loss.item()
-            total_accuracy += accuracy
-            
-            progress_bar.set_postfix(
-                loss=f"{loss.item():.4f}",
-                acc=f"{accuracy:.4f}",
-            )
-
-    avg_loss = total_loss / len(dataloader)
-    avg_accuracy = total_accuracy / len(dataloader)
-
-    return avg_loss, avg_accuracy
+    return evaluate_classifier(model, dataloader, criterion, device, regularization)
 
 
 @timer
@@ -91,7 +32,7 @@ def main():
 
     print_subheader("Create DataLoader")
     _, test_loader, _, test_dataset = get_dataloaders(
-        dataset_type="modelnet10"
+        dataset_type=DATASET_TYPE
     )
 
     print(f"Test samples : {len(test_dataset)}")
@@ -102,11 +43,7 @@ def main():
         use_feature_transform=True,
     ).to(device)
 
-    checkpoint_path = (
-        Path(CHECKPOINT_DIR) / "pointnet_best_10.pth"
-        if DATASET_TYPE == "modelnet10"
-        else Path(CHECKPOINT_DIR) / "pointnet_best_40.pth"
-    )
+    checkpoint_path = checkpoint_for_read(CHECKPOINT_DIR, CHECKPOINT_NAME)
 
     checkpoint = load_checkpoint(
         model=model,
@@ -115,8 +52,8 @@ def main():
     )
 
     print(f"Loaded checkpoint : {checkpoint_path}")
-    print(f"Checkpoint epoch  : {checkpoint['epoch']}")
-    print(f"Checkpoint loss   : {checkpoint['loss']:.4f}")
+    print(f"Checkpoint epoch  : {checkpoint.get('epoch', 'N/A')}")
+    print(f"Checkpoint loss   : {checkpoint.get('loss', float('nan')):.4f}")
 
     criterion = nn.CrossEntropyLoss()
 

@@ -66,6 +66,24 @@ def save_checkpoint(
     torch.save(checkpoint, file_path)
 
 
+def extract_state_dict(checkpoint: dict) -> dict:
+    """03の保存形式と、重みだけを保存したモデルの両方を扱う。"""
+    if not isinstance(checkpoint, dict):
+        raise TypeError("Checkpoint must be a dictionary.")
+    for key in ("model_state_dict", "state_dict", "model"):
+        state = checkpoint.get(key)
+        if isinstance(state, dict):
+            return state
+    if checkpoint and all(isinstance(value, torch.Tensor) for value in checkpoint.values()):
+        return checkpoint
+    raise KeyError("Checkpointからstate_dictを取得できません。")
+
+
+def remove_module_prefix(state_dict: dict) -> dict:
+    """DataParallelが追加した接頭辞を取り除く。"""
+    return {key.removeprefix("module."): value for key, value in state_dict.items()}
+
+
 def load_checkpoint(
     model: torch.nn.Module,
     optimizer: torch.optim.Optimizer | None,
@@ -83,9 +101,10 @@ def load_checkpoint(
     checkpoint = torch.load(
         file_path,
         map_location=map_location,
+        weights_only=True,
     )
 
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model.load_state_dict(remove_module_prefix(extract_state_dict(checkpoint)))
 
     if optimizer is not None and "optimizer_state_dict" in checkpoint:
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
