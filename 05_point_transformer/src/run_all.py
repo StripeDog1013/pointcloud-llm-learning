@@ -15,7 +15,7 @@ import inference
 
 
 def main():
-    print_header("Run All PointNet++ Classification")
+    print_header("Run All Point Transformer Classification")
 
     steps = [
         ("Dataset Check", dataset.main),
@@ -28,7 +28,7 @@ def main():
 
     run_steps(steps)
 
-    print_header("All Dynamic Graph CNN Classification Finished")
+    print_header("All Point Transformer Classification Finished")
 
 
 if __name__ == "__main__":

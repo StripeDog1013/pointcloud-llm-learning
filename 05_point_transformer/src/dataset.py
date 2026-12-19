@@ -1,114 +1,26 @@
-"""
-dataset.py
+"""分類タスクのデータセットとDataLoaderを生成する。"""
 
-Dataset生成用エントリーポイント
-"""
-from pathlib import Path
-import sys
-
-from torch.utils.data import DataLoader
-
-from config import (
-    DATASET_TYPE,
-    BATCH_SIZE,
-    NUM_POINTS,
-    NUM_WORKERS,
-    TEST_DIR,
-    TRAIN_DIR,
-)
+from config import BATCH_SIZE, DATASET_TYPE, NUM_POINTS, NUM_WORKERS, TEST_DIR, TRAIN_DIR
 from folder_dataset import PointCloudFolderDataset
 from modelnet_dataset import ModelNetDataset
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
+from common.classification_data import classification_datasets, classification_loaders, class_names
 from common.utils import print_header, print_subheader
 
 
-def get_datasets(
-    dataset_type: str = "modelnet10",
-):
-    """
-    学習用・テスト用Datasetを作成する。
-
-    Parameters
-    ----------
-    dataset_type : str
-        "modelnet10", "modelnet40", "folder" のいずれか
-    """
-    if dataset_type == "modelnet10":
-        train_dataset = ModelNetDataset(
-            root_dir="../../02_pointnet_classification/data/ModelNet10/",
-            train=True,
-            num_points=NUM_POINTS,
-            name="10",
-        )
-
-        test_dataset = ModelNetDataset(
-            root_dir="../../02_pointnet_classification/data/ModelNet10/",
-            train=False,
-            num_points=NUM_POINTS,
-            name="10",
-        )
-
-    elif dataset_type == "modelnet40":
-        train_dataset = ModelNetDataset(
-            root_dir="../../02_pointnet_classification/data/ModelNet40/",
-            train=True,
-            num_points=NUM_POINTS,
-            name="40",
-        )
-
-        test_dataset = ModelNetDataset(
-            root_dir="../../02_pointnet_classification/data/ModelNet40/",
-            train=False,
-            num_points=NUM_POINTS,
-            name="40",
-        )
-
-    elif dataset_type == "folder":
-        train_dataset = PointCloudFolderDataset(
-            root_dir=TRAIN_DIR,
-            num_points=NUM_POINTS,
-        )
-
-        test_dataset = PointCloudFolderDataset(
-            root_dir=TEST_DIR,
-            num_points=NUM_POINTS,
-        )
-
-    else:
-        raise ValueError(
-            f"Unsupported dataset_type: {dataset_type}"
-        )
-
-    return train_dataset, test_dataset
+def get_class_names(dataset_type: str = DATASET_TYPE) -> list[str]:
+    return class_names(dataset_type, TRAIN_DIR)
 
 
-def get_dataloaders(
-    dataset_type: str = "modelnet10",
-):
-    """
-    学習用・テスト用DataLoaderを作成する。
-    """
-    train_dataset, test_dataset = get_datasets(
-        dataset_type=dataset_type
+def get_datasets(dataset_type: str = DATASET_TYPE):
+    return classification_datasets(
+        dataset_type, NUM_POINTS, TRAIN_DIR, TEST_DIR, PointCloudFolderDataset, ModelNetDataset
     )
 
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=BATCH_SIZE,
-        shuffle=True,
-        num_workers=NUM_WORKERS,
-        drop_last=True,
-    )
 
-    test_loader = DataLoader(
-        test_dataset,
-        batch_size=BATCH_SIZE,
-        shuffle=False,
-        num_workers=NUM_WORKERS,
-    )
-
-    return train_loader, test_loader, train_dataset, test_dataset
+def get_dataloaders(dataset_type: str = DATASET_TYPE):
+    train, test = get_datasets(dataset_type)
+    return classification_loaders(train, test, BATCH_SIZE, NUM_WORKERS)
 
 
 def main():

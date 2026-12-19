@@ -126,6 +126,8 @@ common/
 
 PyTorch Geometricを利用してModelNetを自動ダウンロードします。
 
+`src/config.py` の `DATASET_TYPE` に応じて、重みを `checkpoints/point_transformer_best_10.pth`、`point_transformer_best_40.pth`、`point_transformer_best_folder.pth` に保存します。評価と推論では、新しい名前の重みがない場合に限り、同じディレクトリの旧名 `dgcnn_best_*.pth` を読み込みます。
+
 ---
 
 # モデル構成

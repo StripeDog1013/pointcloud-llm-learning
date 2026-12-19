@@ -1,26 +1,11 @@
-"""
-dataset_utils.py
+"""点群のサンプリングと正規化。"""
 
-Dataset用の共通処理
-"""
+import sys
+from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 import numpy as np
-import torch
-
-
-def normalize_points_tensor(points: torch.Tensor) -> torch.Tensor:
-    """
-    点群を中心化し、単位球に正規化する。
-    """
-    centroid = points.mean(dim=0)
-    points = points - centroid
-
-    scale = points.norm(dim=1).max()
-
-    if scale > 0:
-        points = points / scale
-
-    return points
+from common.point_utils import normalize_points_numpy, normalize_points_tensor
 
 
 def sample_points_numpy(
@@ -35,6 +20,7 @@ def sample_points_numpy(
         points,
         num_points,
     )
+
 
 def farthest_point_sample_numpy(
     points: np.ndarray,
@@ -57,7 +43,13 @@ def farthest_point_sample_numpy(
     if len(points) == 0:
         raise ValueError("Point cloud has no points.")
 
-    if num_points >= len(points):
+    if num_points <= 0:
+        raise ValueError("num_points must be positive.")
+    if num_points > len(points):
+        # 全点を残し、不足分のみ復元抽出してバッチ内の点数を揃える。
+        extra = np.random.choice(len(points), num_points - len(points), replace=True)
+        return np.concatenate([points, points[extra]], axis=0)
+    if num_points == len(points):
         return points.copy()
 
     sampled_indices = np.zeros(
@@ -94,17 +86,3 @@ def farthest_point_sample_numpy(
         )
 
     return points[sampled_indices]
-
-def normalize_points_numpy(points: np.ndarray) -> np.ndarray:
-    """
-    NumPy点群を中心化し、単位球に正規化する。
-    """
-    centroid = np.mean(points, axis=0)
-    points = points - centroid
-
-    scale = np.max(np.linalg.norm(points, axis=1))
-
-    if scale > 0:
-        points = points / scale
-
-    return points
