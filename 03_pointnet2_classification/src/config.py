@@ -4,6 +4,15 @@ config.py
 プロジェクト共通設定
 """
 
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from common.classification import checkpoint_name
+from common.classification_data import class_names
+
+SECTION = Path(__file__).resolve().parents[1]
+
 # ==============================================================================
 # GPU設定
 # ==============================================================================
@@ -21,18 +30,11 @@ USE_CUDA_VISIBLE_DEVICES = True
 # Dataset
 # ==============================================================================
 
-DATASET_TYPE = "modelnet10"      # modelnet10 / modelnet40 / folder
-NUM_CLASSES = (
-    10 
-    if DATASET_TYPE == "modelnet10" 
-    else 40
-)
-
-TRAIN_DIR = "../data/train"
-
-TEST_DIR = "../data/test"
-
+DATASET_TYPE = "modelnet10"  # modelnet10 / modelnet40 / folder
+TRAIN_DIR = SECTION / "data/train"
+TEST_DIR = SECTION / "data/test"
 NUM_POINTS = 1024
+NUM_CLASSES = len(class_names(DATASET_TYPE, TRAIN_DIR))
 
 # ==============================================================================
 # Model
@@ -80,13 +82,8 @@ RANDOM_SEED = 42
 # Checkpoint
 # ==============================================================================
 
-CHECKPOINT_DIR = "../checkpoints"
-
-CHECKPOINT_NAME = (
-    "pointnet2_best_10.pth"
-    if DATASET_TYPE == "modelnet10"
-    else "pointnet2_best_40.pth"
-)
+CHECKPOINT_DIR = SECTION / "checkpoints"
+CHECKPOINT_NAME = checkpoint_name(MODEL_NAME, DATASET_TYPE)
 
 # ==============================================================================
 # Log

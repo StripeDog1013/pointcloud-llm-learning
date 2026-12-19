@@ -1,72 +1,15 @@
-"""
-evaluate.py
+"""学習済みPointNet++分類モデルの評価。"""
 
-学習済みPointNet++分類モデルの評価
-"""
-
-from pathlib import Path
-
-import torch
 import torch.nn as nn
-from tqdm import tqdm
 
-from config import (
-    CHECKPOINT_DIR,
-    CHECKPOINT_NAME,
-    CUDA_ID,
-    DATASET_TYPE,
-    NUM_CLASSES,
-)
+from config import CHECKPOINT_DIR, CHECKPOINT_NAME, CUDA_ID, DATASET_TYPE, NUM_CLASSES
 from dataset import get_dataloaders
-from device import get_device, print_device_info
 from model import PointNet2Classifier
-from utils import (
-    calculate_accuracy,
-    load_checkpoint,
-    print_header,
-    print_subheader,
-    timer,
-)
-
-
-def evaluate(
-    model,
-    dataloader,
-    criterion,
-    device,
-):
-    model.eval()
-
-    total_loss = 0.0
-    total_accuracy = 0.0
-
-    progress_bar = tqdm(
-        dataloader,
-        desc="Evaluate",
-    )
-
-    with torch.no_grad():
-        for points, labels in progress_bar:
-            points = points.to(device)
-            labels = labels.to(device)
-
-            logits = model(points)
-
-            loss = criterion(logits, labels)
-            accuracy = calculate_accuracy(logits, labels)
-
-            total_loss += loss.item()
-            total_accuracy += accuracy
-
-            progress_bar.set_postfix(
-                loss=f"{loss.item():.4f}",
-                acc=f"{accuracy:.4f}",
-            )
-
-    avg_loss = total_loss / len(dataloader)
-    avg_accuracy = total_accuracy / len(dataloader)
-
-    return avg_loss, avg_accuracy
+from common.classification import checkpoint_for_read, evaluate_classifier as evaluate
+from common.device import get_device, print_device_info
+from common.run_utils import timer
+from common.train_utils import load_checkpoint
+from common.utils import print_header, print_subheader
 
 
 @timer
@@ -91,7 +34,7 @@ def main():
         num_classes=NUM_CLASSES,
     ).to(device)
 
-    checkpoint_path = Path(CHECKPOINT_DIR) / CHECKPOINT_NAME
+    checkpoint_path = checkpoint_for_read(CHECKPOINT_DIR, CHECKPOINT_NAME)
 
     checkpoint = load_checkpoint(
         model=model,
@@ -100,8 +43,8 @@ def main():
     )
 
     print(f"Loaded checkpoint : {checkpoint_path}")
-    print(f"Checkpoint epoch  : {checkpoint['epoch']}")
-    print(f"Checkpoint loss   : {checkpoint['loss']:.4f}")
+    print(f"Checkpoint epoch  : {checkpoint.get('epoch', 'N/A')}")
+    print(f"Checkpoint loss   : {checkpoint.get('loss', float('nan')):.4f}")
 
     criterion = nn.CrossEntropyLoss()
 

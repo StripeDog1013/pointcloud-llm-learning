@@ -12,7 +12,6 @@ import torch.optim as optim
 from tqdm import tqdm
 
 from config import (
-    DATASET_TYPE,
     BATCH_SIZE,
     CHECKPOINT_DIR,
     CHECKPOINT_NAME,
@@ -144,7 +143,7 @@ def main():
 
     print(f"Saved train params : {log_path}")
 
-    best_accuracy = 0.0
+    best_accuracy = -1.0  # 初回の正解率が0でも保存する
 
     print_subheader("Start Training")
 
