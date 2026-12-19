@@ -5,7 +5,7 @@ import trimesh
 from utils import print_header, print_subheader
 
 
-OUTPUT_DIR = Path("../outputs")
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "outputs"
 OUTPUT_PATH = OUTPUT_DIR / "sample_box.obj"
 
 

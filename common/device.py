@@ -148,7 +148,7 @@ def set_seed(
     torch.backends.cudnn.benchmark = False
 
 
-if __name__ == "__main__":
+def main() -> None:
 
     print("\n===== device.py Test =====")
 
@@ -173,3 +173,7 @@ if __name__ == "__main__":
     print("Seed fixed: 42")
 
     print("\n===== Test Finished =====")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,47 +1,24 @@
-"""
-common package
+"""共通関数を公開する。環境チェックで未使用のライブラリを読み込まない。"""
 
-共通ユーティリティ
-"""
+from importlib import import_module
 
-from .device import (
-    get_device,
-    print_device_info,
-)
+_EXPORTS = {
+    "device": ("get_device", "print_device_info"),
+    "log_utils": ("get_timestamp", "save_json", "load_json"),
+    "path_utils": ("create_directory",),
+    "point_io": ("load_point_cloud", "save_point_cloud", "print_point_cloud_info"),
+    "point_utils": ("normalize_points_numpy", "normalize_points_tensor", "sample_points_numpy"),
+    "train_utils": ("calculate_accuracy", "load_checkpoint", "save_checkpoint", "seed_everything"),
+    "visualize_utils": ("visualize",),
+    "run_utils": ("run_steps",),
+}
+__all__ = [name for exports in _EXPORTS.values() for name in exports]
 
-from .log_utils import (
-    get_timestamp,
-    save_json,
-    load_json,
-)
 
-from .path_utils import (
-    create_directory,
-)
-
-from .point_io import (
-    load_point_cloud,
-    save_point_cloud,
-    print_point_cloud_info,
-)
-
-from .point_utils import (
-    normalize_points_numpy,
-    normalize_points_tensor,
-    sample_points_numpy,
-)
-
-from .train_utils import (
-    calculate_accuracy,
-    load_checkpoint,
-    save_checkpoint,
-    seed_everything,
-)
-
-from .visualize_utils import (
-    visualize,
-)
-
-from .run_utils import (
-    run_steps,
-)
+def __getattr__(name: str):
+    for module, exports in _EXPORTS.items():
+        if name in exports:
+            value = getattr(import_module(f".{module}", __name__), name)
+            globals()[name] = value
+            return value
+    raise AttributeError(name)

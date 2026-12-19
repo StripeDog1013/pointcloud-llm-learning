@@ -1,4 +1,4 @@
-from utils import print_header
+from utils import print_header, run_steps, timer
 
 import check_python
 import check_torch
@@ -6,29 +6,20 @@ import check_open3d
 import check_torch_geometric
 import check_transformers
 import check_trimesh
-from utils import timer
+
 
 @timer
 def main():
     print_header("Run All Environment Checks")
 
-    check_python.main()
-    print()
-
-    check_torch.main()
-    print()
-
-    check_open3d.main()
-    print()
-
-    check_torch_geometric.main()
-    print()
-
-    check_transformers.main()
-    print()
-
-    check_trimesh.main()
-    print()
+    run_steps([
+        ("check_python", check_python.main),
+        ("check_torch", check_torch.main),
+        ("check_open3d", check_open3d.main),
+        ("check_torch_geometric", check_torch_geometric.main),
+        ("check_transformers", check_transformers.main),
+        ("check_trimesh", check_trimesh.main),
+    ])
 
     print_header("All Checks Finished")
 
