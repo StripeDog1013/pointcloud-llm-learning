@@ -52,6 +52,7 @@ PointNet++では、
 │   ├── config.py
 │   ├── dataset_utils.py
 │   ├── folder_dataset.py
+│   ├── shapenet_dataset.py
 │   ├── dataset.py
 │   ├── model_utils.py
 │   ├── pointnet2_layers.py
@@ -61,8 +62,8 @@ PointNet++では、
 │   ├── inference.py
 │   ├── visualize_samples.py
 │   ├── visualize_prediction.py
-│   ├── run_all.py
-│   └── utils.py
+│   ├── segmentation_metrics.py
+│   └── test_segmentation.py
 │
 └── README.md
 ```
@@ -85,7 +86,22 @@ PointNet++では、
 | Chair | Seat / Back / Leg / Arm |
 | Table | Top / Leg |
 
-また、自前データセットにも対応できる構成となっています。
+`src/config.py` の `CATEGORIES` を `["Chair", "Table"]` のように指定すると対象を絞れます。部品IDはShapeNetの元の番号を使います。
+
+## 自前の点群を使う
+
+`DATASET_TYPE = "folder"` に設定し、学習・検証・テスト用の点群をカテゴリ名ごとに置きます。
+
+```text
+data/custom/
+├── train/Chair/chair_001.npz
+├── val/Chair/chair_002.npz
+└── test/Chair/chair_003.npz
+```
+
+NPZにはXYZ座標 `points`（形状 `(N, 3)`）と各点の整数の部品ID `labels`（形状 `(N,)`）を保存します。モデルへの入力はXYZのみです。カテゴリ数は `NUM_CLASSES` 以下、部品IDは0以上 `NUM_PART_CLASSES` 未満にしてください。
+
+学習データの全点からカテゴリごとに有効な部品IDを集めます。検証・テスト・推論でも同じ対応表を使うので、各カテゴリに必要な部品を学習データに含めてください。
 
 ---
 

@@ -21,7 +21,7 @@ from common.device import (
     get_device,
     print_device_info,
 )
-from common.point_io import load_point_cloud
+from common.point_io import load_off_points, load_points
 from common.point_utils import (
     normalize_points_numpy,
     sample_points_numpy,
@@ -45,117 +45,7 @@ from config import (
 )
 from dataset import get_datasets
 from model import PointNet2PartSegmentation
-
-
-def load_off_points(
-    file_path: str | Path,
-) -> np.ndarray:
-    """
-    OFFファイルから頂点座標を読み込む。
-
-    Returns
-    -------
-    np.ndarray
-        shape = (N, 3)
-    """
-    file_path = Path(file_path)
-
-    with file_path.open(
-        "r",
-        encoding="utf-8",
-        errors="ignore",
-    ) as file:
-        first_line = file.readline().strip()
-
-        if first_line == "OFF":
-            counts_line = file.readline().strip()
-        elif first_line.startswith("OFF"):
-            counts_line = first_line[3:].strip()
-        else:
-            raise ValueError(
-                f"Invalid OFF file: {file_path}"
-            )
-
-        while (
-            not counts_line
-            or counts_line.startswith("#")
-        ):
-            counts_line = file.readline().strip()
-
-        num_vertices = int(
-            counts_line.split()[0]
-        )
-
-        vertices = []
-
-        while len(vertices) < num_vertices:
-            line = file.readline()
-
-            if not line:
-                raise ValueError(
-                    f"Unexpected end of OFF file: {file_path}"
-                )
-
-            line = line.strip()
-
-            if not line or line.startswith("#"):
-                continue
-
-            values = line.split()
-
-            vertices.append(
-                [
-                    float(values[0]),
-                    float(values[1]),
-                    float(values[2]),
-                ]
-            )
-
-    points = np.asarray(
-        vertices,
-        dtype=np.float32,
-    )
-    # points : (N, 3)
-
-    return points
-
-
-def load_points(
-    file_path: str | Path,
-) -> np.ndarray:
-    """
-    OFF・PLY・PCD・LAS・LAZから点座標を読み込む。
-
-    Returns
-    -------
-    np.ndarray
-        shape = (N, 3)
-    """
-    file_path = Path(file_path)
-    suffix = file_path.suffix.lower()
-
-    if suffix == ".off":
-        points = load_off_points(
-            file_path
-        )
-        # points : (N, 3)
-    else:
-        point_cloud = load_point_cloud(
-            file_path
-        )
-
-        points = np.asarray(
-            point_cloud.points,
-            dtype=np.float32,
-        )
-        # points : (N, 3)
-
-    if len(points) == 0:
-        raise ValueError(
-            f"Point cloud has no points: {file_path}"
-        )
-
-    return points
+from segmentation_metrics import calculate_instance_iou, predict_with_confidence as predict_valid_parts
 
 
 def preprocess_points(
@@ -229,110 +119,6 @@ def get_category_index(
         )
 
     return normalized_names[category_key]
-
-
-def predict_valid_parts(
-    logits: torch.Tensor,
-    category_index: int,
-    part_label_mask: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """
-    指定カテゴリで有効な部品だけを対象に予測する。
-
-    Parameters
-    ----------
-    logits:
-        shape = (1, N, NUM_PART_CLASSES)
-
-    part_label_mask:
-        shape = (NUM_CLASSES, NUM_PART_CLASSES)
-
-    Returns
-    -------
-    predictions:
-        shape = (N,)
-
-    probabilities:
-        shape = (N,)
-    """
-    valid_part_indices = torch.nonzero(
-        part_label_mask[category_index],
-        as_tuple=False,
-    ).squeeze(1)
-    # valid_part_indices : (P,)
-
-    category_logits = logits[
-        0,
-        :,
-        valid_part_indices,
-    ]
-    # logits          : (1, N, NUM_PART_CLASSES)
-    # category_logits : (N, P)
-
-    category_probabilities = torch.softmax(
-        category_logits,
-        dim=-1,
-    )
-    # category_probabilities : (N, P)
-
-    confidence, local_predictions = torch.max(
-        category_probabilities,
-        dim=-1,
-    )
-    # confidence        : (N,)
-    # local_predictions : (N,)
-
-    predictions = valid_part_indices[
-        local_predictions
-    ]
-    # local_predictions : (N,)
-    # predictions       : (N,) グローバル部品ラベル
-
-    return predictions, confidence
-
-
-def calculate_instance_iou(
-    prediction: torch.Tensor,
-    target: torch.Tensor,
-    valid_part_indices: torch.Tensor,
-) -> float:
-    """
-    1点群分のmIoUを計算する。
-
-    prediction:
-        shape = (N,)
-
-    target:
-        shape = (N,)
-    """
-    part_ious = []
-
-    for part_index in valid_part_indices.tolist():
-        predicted_mask = prediction == part_index
-        # predicted_mask : (N,)
-
-        target_mask = target == part_index
-        # target_mask : (N,)
-
-        intersection = torch.logical_and(
-            predicted_mask,
-            target_mask,
-        ).sum().item()
-
-        union = torch.logical_or(
-            predicted_mask,
-            target_mask,
-        ).sum().item()
-
-        part_iou = (
-            1.0
-            if union == 0
-            else intersection / union
-        )
-
-        part_ious.append(part_iou)
-
-    return sum(part_ious) / len(part_ious)
 
 
 def parse_args():
@@ -556,7 +342,7 @@ def main() -> None:
     model.eval()
 
     print(f"Checkpoint : {checkpoint_path}")
-    print(f"Epoch      : {checkpoint['epoch']}")
+    print(f"Epoch      : {checkpoint.get('epoch', 'N/A')}")
 
     print_subheader("Predict")
 

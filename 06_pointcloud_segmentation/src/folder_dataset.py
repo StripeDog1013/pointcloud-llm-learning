@@ -27,6 +27,7 @@ SUPPORTED_LOCAL_EXTENSIONS = {
     ".laz",
 }
 
+
 class LocalPartSegmentationDataset(Dataset):
     """
     自前の点群セグメンテーションDataset。
@@ -54,9 +55,13 @@ class LocalPartSegmentationDataset(Dataset):
         root_dir: str | Path,
         num_points: int,
         class_names: list[str] | None = None,
+        part_label_mask: torch.Tensor | None = None,
+        include_features: bool = True,
     ):
         self.root_dir = Path(root_dir)
         self.num_points = num_points
+        self.part_label_mask = part_label_mask
+        self.include_features = include_features
 
         if not self.root_dir.exists():
             raise FileNotFoundError(
@@ -144,6 +149,19 @@ class LocalPartSegmentationDataset(Dataset):
 
         return samples
 
+    def build_part_label_mask(self, num_parts: int) -> torch.Tensor:
+        """サンプリング前のtrainのラベルから、カテゴリごとの有効部品を求める。"""
+        mask = torch.zeros(len(self.class_names), num_parts, dtype=torch.bool)
+        for path, category in self.samples:
+            _, labels, _ = load_local_segmentation_sample(path)
+            if not len(labels) or labels.min() < 0 or labels.max() >= num_parts:
+                raise ValueError(f"{path}: 部品IDを0〜{num_parts - 1}で指定してください。")
+            mask[category, torch.as_tensor(labels, dtype=torch.long)] = True
+        if not mask.any(dim=1).all():
+            raise ValueError("train内に部品ラベルのないカテゴリがあります。")
+        self.part_label_mask = mask
+        return mask
+
     def __len__(self) -> int:
         return len(self.samples)
 
@@ -167,6 +185,14 @@ class LocalPartSegmentationDataset(Dataset):
         ) = load_local_segmentation_sample(
             file_path
         )
+
+        if not self.include_features:
+            features = None
+        if self.part_label_mask is not None:
+            valid = self.part_label_mask[category_index]
+            ids = torch.as_tensor(part_labels, dtype=torch.long)
+            if ids.numel() == 0 or ids.min() < 0 or ids.max() >= len(valid) or not valid[ids].all():
+                raise ValueError(f"{file_path}: trainにない部品IDが含まれています。")
 
         # points      : (N, 3)
         # part_labels : (N,)

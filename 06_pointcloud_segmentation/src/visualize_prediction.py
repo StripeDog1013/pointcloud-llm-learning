@@ -27,6 +27,7 @@ from common.device import (
 )
 from common.run_utils import timer
 from common.train_utils import load_checkpoint
+from segmentation_metrics import calculate_instance_iou, predict_valid_parts as predict_batch
 from common.utils import (
     print_header,
     print_subheader,
@@ -142,101 +143,9 @@ def create_colored_point_cloud(
     return point_cloud
 
 
-def predict_valid_parts(
-    logits: torch.Tensor,
-    category_index: int,
-    part_label_mask: torch.Tensor,
-) -> torch.Tensor:
-    """
-    指定カテゴリで有効な部品ラベルだけから予測する。
-
-    Parameters
-    ----------
-    logits:
-        shape = (1, N, NUM_PART_CLASSES)
-
-    part_label_mask:
-        shape = (NUM_CLASSES, NUM_PART_CLASSES)
-
-    Returns
-    -------
-    torch.Tensor
-        shape = (N,)
-    """
-    valid_part_indices = torch.nonzero(
-        part_label_mask[category_index],
-        as_tuple=False,
-    ).squeeze(1)
-    # valid_part_indices : (P,)
-
-    category_logits = logits[
-        0,
-        :,
-        valid_part_indices,
-    ]
-    # logits          : (1, N, NUM_PART_CLASSES)
-    # category_logits : (N, P)
-
-    local_predictions = category_logits.argmax(
-        dim=-1
-    )
-    # (N, P) -> (N,)
-
-    predictions = valid_part_indices[
-        local_predictions
-    ]
-    # local_predictions : (N,)
-    # predictions       : (N,)
-
-    return predictions
-
-
-def calculate_instance_iou(
-    prediction: torch.Tensor,
-    target: torch.Tensor,
-    valid_part_indices: torch.Tensor,
-) -> float:
-    """
-    1点群分のmIoUを計算する。
-
-    prediction:
-        shape = (N,)
-
-    target:
-        shape = (N,)
-    """
-    part_ious = []
-
-    for part_index in valid_part_indices.tolist():
-        predicted_mask = (
-            prediction == part_index
-        )
-        # predicted_mask : (N,)
-
-        target_mask = (
-            target == part_index
-        )
-        # target_mask : (N,)
-
-        intersection = torch.logical_and(
-            predicted_mask,
-            target_mask,
-        ).sum().item()
-
-        union = torch.logical_or(
-            predicted_mask,
-            target_mask,
-        ).sum().item()
-
-        part_iou = (
-            1.0
-            if union == 0
-            else intersection / union
-        )
-
-        part_ious.append(part_iou)
-
-    return sum(part_ious) / len(part_ious)
+def predict_valid_parts(logits, category_index, part_label_mask):
+    categories = torch.tensor([category_index], device=logits.device)
+    return predict_batch(logits, categories, part_label_mask)[0]
 
 
 def print_label_summary(
@@ -457,7 +366,7 @@ def main() -> None:
     model.eval()
 
     print(f"Checkpoint : {checkpoint_path}")
-    print(f"Epoch      : {checkpoint['epoch']}")
+    print(f"Epoch      : {checkpoint.get('epoch', 'N/A')}")
 
     print_subheader("Predict")
 

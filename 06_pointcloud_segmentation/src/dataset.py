@@ -29,6 +29,8 @@ from config import (
     CATEGORIES,
     DATA_ROOT,
     DATASET_TYPE,
+    NUM_CLASSES,
+    NUM_PART_CLASSES,
     NUM_POINTS,
     NUM_WORKERS,
 )
@@ -51,6 +53,7 @@ SHAPENET_CATEGORY_NAMES = [
     "Skateboard",
     "Table",
 ]
+
 
 def get_datasets(
     dataset_type: str = DATASET_TYPE,
@@ -92,19 +95,27 @@ def get_datasets(
         train_dataset = LocalPartSegmentationDataset(
             root_dir=custom_root / "train",
             num_points=NUM_POINTS,
+            include_features=False,
         )
+        if len(train_dataset.class_names) > NUM_CLASSES:
+            raise ValueError("カテゴリ数がNUM_CLASSESを超えています。")
+        mask = train_dataset.build_part_label_mask(NUM_PART_CLASSES)
 
         # trainと同一のカテゴリ順を使用する。
         val_dataset = LocalPartSegmentationDataset(
             root_dir=custom_root / "val",
             num_points=NUM_POINTS,
             class_names=train_dataset.class_names,
+            part_label_mask=mask,
+            include_features=False,
         )
 
         test_dataset = LocalPartSegmentationDataset(
             root_dir=custom_root / "test",
             num_points=NUM_POINTS,
             class_names=train_dataset.class_names,
+            part_label_mask=mask,
+            include_features=False,
         )
 
     else:
@@ -141,7 +152,7 @@ def get_dataloaders(
         shuffle=True,
         num_workers=NUM_WORKERS,
         pin_memory=pin_memory,
-        drop_last=True,
+        drop_last=len(train_dataset) >= BATCH_SIZE,
     )
 
     val_loader = DataLoader(

@@ -1,7 +1,7 @@
 """
 dataset.py
 
-ShapeNet Partタ用の点群セグメンテーションDataset
+ShapeNet Part用の点群セグメンテーションDataset
 """
 
 from pathlib import Path
@@ -16,6 +16,7 @@ from dataset_utils import (
     normalize_points_tensor,
     sample_points_and_labels_tensor,
 )
+
 
 class ShapeNetPartDataset(Dataset):
     """
@@ -71,10 +72,12 @@ class ShapeNetPartDataset(Dataset):
             self.dataset.num_classes
         )
 
-        self.part_label_mask = (
-            self.dataset.y_mask.clone()
+        # PyGのcategoryは選択したカテゴリ内の番号。部品IDは全カテゴリ共通。
+        self.part_label_mask = torch.zeros(
+            len(self.class_names), self.num_part_classes, dtype=torch.bool
         )
-        # part_label_mask : (選択カテゴリ数, 50)
+        for row, name in enumerate(self.class_names):
+            self.part_label_mask[row, self.dataset.seg_classes[name]] = True
 
     def __len__(self) -> int:
         return len(self.dataset)
