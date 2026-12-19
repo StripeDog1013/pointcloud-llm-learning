@@ -4,6 +4,16 @@ config.py
 08_pointcloud_rag 共通設定
 """
 
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from common.modelnet import modelnet_names, modelnet_root
+
+SECTION = Path(__file__).resolve().parents[1]
+ROOT = SECTION.parent
+
+
 # ==============================================================================
 # GPU設定
 # ==============================================================================
@@ -22,17 +32,9 @@ USE_CUDA_VISIBLE_DEVICES = True
 # Dataset
 # ==============================================================================
 
-DATASET_TYPE = "modelnet40"      # modelnet10 / modelnet40
-
-NUM_CLASSES = (
-    10
-    if DATASET_TYPE == "modelnet10"
-    else 40
-)
-
-TRAIN_DIR = "../data/train"
-
-TEST_DIR = "../data/test"
+DATASET_TYPE = "modelnet40"  # modelnet10 / modelnet40
+NUM_CLASSES = len(modelnet_names(DATASET_TYPE))
+TRAIN_DIR = TEST_DIR = modelnet_root(DATASET_TYPE)
 
 NUM_POINTS = 1024
 
@@ -72,7 +74,7 @@ EMBEDDING_DIM = 1024
 
 NORMALIZE_EMBEDDING = True
 
-EMBEDDING_DIR = "../../07_pointcloud_embedding_faiss/embeddings"
+EMBEDDING_DIR = ROOT / "07_pointcloud_embedding_faiss/embeddings"
 
 EMBEDDING_FILE = (
     f"{EMBEDDING_DIR}/embeddings.npy"
@@ -91,7 +93,7 @@ INDEX_FILE = (
 # PointNet++ Checkpoint
 # ==============================================================================
 
-CHECKPOINT_DIR = "../../03_pointnet2_classification/checkpoints"
+CHECKPOINT_DIR = ROOT / "03_pointnet2_classification/checkpoints"
 
 CHECKPOINT_NAME = (
     "pointnet2_best_10.pth"
@@ -108,11 +110,10 @@ CHECKPOINT_PATH = (
 # FAISS
 # ==============================================================================
 
-FAISS_INDEX_DIR = "../../07_pointcloud_embedding_faiss/faiss_index"
+FAISS_INDEX_DIR = ROOT / "07_pointcloud_embedding_faiss/faiss_index"
 
-FAISS_INDEX_FILE = (
-    f"{FAISS_INDEX_DIR}/flat_l2.index"
-)
+INDEX_TYPE = "flat_l2"  # 07と同じ flat_l2 / flat_ip を指定
+FAISS_INDEX_FILE = f"{FAISS_INDEX_DIR}/{INDEX_TYPE}.index"
 
 # 取得する類似点群数
 TOP_K = 5
@@ -122,13 +123,12 @@ TOP_K = 5
 # Knowledge Base
 # ==============================================================================
 
-KNOWLEDGE_DIR = "../data/knowledge"
+KNOWLEDGE_DIR = SECTION / "data/knowledge"
 
-KNOWLEDGE_FILE = (
-    f"{KNOWLEDGE_DIR}/modelnet_knowledge10.json"
-    if DATASET_TYPE == "modelnet10"
-    else f"{KNOWLEDGE_DIR}/modelnet_knowledge40.json"
-)
+# 既存の利用者が作成したファイルを優先し、なければ同梱の説明を使う。
+KNOWLEDGE_FILE = KNOWLEDGE_DIR / f"modelnet_knowledge{NUM_CLASSES}.json"
+if not KNOWLEDGE_FILE.is_file():
+    KNOWLEDGE_FILE = SECTION / "knowledge/modelnet.json"
 
 
 # ==============================================================================

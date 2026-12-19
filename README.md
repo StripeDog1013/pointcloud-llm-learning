@@ -49,6 +49,22 @@ pixi run jupyter lab
 
 VS Code では `Python: Select Interpreter` から `.pixi/envs/default/bin/python`（Windows の場合は `.pixi/envs/default/python.exe`）を選択し、スクリプトのあるディレクトリで実行してください。
 
+## 点群処理から検索まで（00〜08）
+
+00で環境を確認し、[01](01_open3d_basics/README.md) で点群の入出力と可視化を試します。分類の [02](02_pointnet_classification/README.md)〜[05](05_point_transformer/README.md) はデータセットと評価方法を共有しています。[06](06_pointcloud_segmentation/README.md) では各点の部品を予測します。
+
+[07の類似検索](07_pointcloud_embedding_faiss/README.md) と [08のRAG](08_pointcloud_rag/README.md) には [03のPointNet++](03_pointnet2_classification/README.md) の学習済み重みが必要です。
+
+1. 03・07・08の各 `src/config.py` の `DATASET_TYPE` を揃えます。初期値は03が `modelnet10`、07・08が `modelnet40` です。
+2. 03で `train.py` を実行します。ModelNetの保存先は全章で `02_pointnet_classification/data/` 配下を共有します。
+3. 07で `build_embeddings.py`、`build_faiss_index.py` の順に実行してから、08で `query.py` を実行します。データセットや重みを変えたときは07の両ファイルを再実行してください。
+
+分類、部品分割、検索、RAGの回帰テストはリポジトリのルートで実行できます。学習済みの重みやデータのダウンロードは不要です。
+
+```bash
+pixi run test-point-basics
+```
+
 ## 点群と言語を組み合わせる（09〜12）
 
 環境構築後、リポジトリのルートで実行できます。標準のデモは球、直方体、円柱を生成するので、ModelNet、学習済みの重み、外部APIは不要です。

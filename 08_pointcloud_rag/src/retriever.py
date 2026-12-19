@@ -37,6 +37,7 @@ class RetrievalResult:
     dataset_index: int
     label: int
     score: float
+    metric: str = "squared_l2"
 
 
 class PointCloudRetriever:
@@ -72,12 +73,10 @@ class PointCloudRetriever:
 
         self.index = self._load_faiss_index()
 
-        self.labels = self._load_labels()
+        self.labels = self._load_ids(self.label_file)
         # labels : (M,)
 
-        self.dataset_indices = (
-            self._load_dataset_indices()
-        )
+        self.dataset_indices = self._load_ids(self.index_file)
         # dataset_indices : (M,)
 
         self._validate()
@@ -100,65 +99,15 @@ class PointCloudRetriever:
 
         return index
 
-    def _load_labels(
-        self,
-    ) -> np.ndarray:
-        """
-        Label配列を読み込む。
-
-        Returns
-        -------
-        np.ndarray
-            shape = (M,)
-        """
-        if not self.label_file.exists():
-            raise FileNotFoundError(
-                "Label file not found: "
-                f"{self.label_file}"
-            )
-
-        labels = np.load(
-            self.label_file,
-            allow_pickle=False,
-        )
-
-        labels = np.asarray(
-            labels,
-            dtype=np.int64,
-        ).reshape(-1)
-        # labels : (M,)
-
-        return labels
-
-    def _load_dataset_indices(
-        self,
-    ) -> np.ndarray:
-        """
-        Dataset index配列を読み込む。
-
-        Returns
-        -------
-        np.ndarray
-            shape = (M,)
-        """
-        if not self.index_file.exists():
-            raise FileNotFoundError(
-                "Index file not found: "
-                f"{self.index_file}"
-            )
-
-        dataset_indices = np.load(
-            self.index_file,
-            allow_pickle=False,
-        )
-
-        dataset_indices = np.asarray(
-            dataset_indices,
-            dtype=np.int64,
-        ).reshape(-1)
-        # dataset_indices : (M,)
-
-        return dataset_indices
+    @staticmethod
+    def _load_ids(path: Path) -> np.ndarray:
+        """小数のラベルや点群番号を切り捨てて別の点群を参照しない。"""
+        ids = np.load(path, allow_pickle=False)
+        if ids.ndim == 2 and ids.shape[1] == 1:
+            ids = ids[:, 0]
+        if ids.ndim != 1 or ids.dtype.kind not in "iu" or (ids < 0).any():
+            raise ValueError(f"{path} は非負整数の1次元配列にしてください。")
+        return ids
 
     def _validate(
         self,
@@ -167,6 +116,12 @@ class PointCloudRetriever:
         FAISS・Label・Dataset indexの整合性を確認する。
         """
         num_vectors = self.index.ntotal
+        if num_vectors == 0:
+            raise ValueError("FAISS索引が空です。")
+        metrics = {faiss.METRIC_L2: "squared_l2", faiss.METRIC_INNER_PRODUCT: "inner_product"}
+        if self.index.metric_type not in metrics:
+            raise ValueError("07のflat_l2またはflat_ip索引を指定してください。")
+        self.metric = metrics[self.index.metric_type]
 
         if len(self.labels) != num_vectors:
             raise ValueError(
@@ -287,6 +242,8 @@ class PointCloudRetriever:
                 f"\nindex: {self.index.d}"
             )
 
+        if top_k <= 0 or not np.isfinite(query_embedding).all():
+            raise ValueError("正の検索件数と有限のクエリを指定してください。")
         top_k = min(
             top_k,
             self.index.ntotal,
@@ -343,6 +300,7 @@ class PointCloudRetriever:
                 dataset_index=dataset_index,
                 label=label,
                 score=float(score),
+                metric=self.metric,
             )
 
             results.append(

@@ -13,64 +13,7 @@ from config import (
     DATASET_TYPE,
     KNOWLEDGE_FILE,
 )
-
-
-MODELNET10_CLASS_NAMES = [
-    "bathtub",
-    "bed",
-    "chair",
-    "desk",
-    "dresser",
-    "monitor",
-    "night_stand",
-    "sofa",
-    "table",
-    "toilet",
-]
-
-
-MODELNET40_CLASS_NAMES = [
-    "airplane",
-    "bathtub",
-    "bed",
-    "bench",
-    "bookshelf",
-    "bottle",
-    "bowl",
-    "car",
-    "chair",
-    "cone",
-    "cup",
-    "curtain",
-    "desk",
-    "door",
-    "dresser",
-    "flower_pot",
-    "glass_box",
-    "guitar",
-    "keyboard",
-    "lamp",
-    "laptop",
-    "mantel",
-    "monitor",
-    "night_stand",
-    "person",
-    "piano",
-    "plant",
-    "radio",
-    "range_hood",
-    "sink",
-    "sofa",
-    "stairs",
-    "stool",
-    "table",
-    "tent",
-    "toilet",
-    "tv_stand",
-    "vase",
-    "wardrobe",
-    "xbox",
-]
+from common.modelnet import modelnet_names
 
 
 @dataclass
@@ -102,32 +45,13 @@ class KnowledgeBase:
             dataset_type.lower()
         )
 
-        self.class_names = (
-            self._get_class_names()
-        )
+        self.class_names = modelnet_names(self.dataset_type)
 
         self.entries = (
             self._load_knowledge()
         )
 
         self._validate()
-
-    def _get_class_names(
-        self,
-    ) -> list[str]:
-        """
-        Datasetに対応するクラス名一覧を返す。
-        """
-        if self.dataset_type == "modelnet10":
-            return MODELNET10_CLASS_NAMES
-
-        if self.dataset_type == "modelnet40":
-            return MODELNET40_CLASS_NAMES
-
-        raise ValueError(
-            "Unsupported dataset type: "
-            f"{self.dataset_type}"
-        )
 
     def _load_knowledge(
         self,
@@ -227,7 +151,7 @@ class KnowledgeBase:
             class_name.lower()
         )
 
-        if class_name not in self.entries:
+        if class_name not in self.class_names:
             raise KeyError(
                 "Unknown class name: "
                 f"{class_name}"

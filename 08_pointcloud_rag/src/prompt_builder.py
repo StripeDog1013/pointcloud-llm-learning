@@ -30,6 +30,7 @@ class RetrievedKnowledge:
     score: float
     name: str
     description: str
+    metric: str = "squared_l2"
 
 
 def build_retrieved_knowledge(
@@ -67,6 +68,7 @@ def build_retrieved_knowledge(
             score=result.score,
             name=entry.name,
             description=entry.description,
+            metric=result.metric,
         )
 
         retrieved_knowledge.append(
@@ -100,9 +102,12 @@ def build_context(
         ]
 
         if include_score:
-            lines.append(
-                f"Similarity score: {knowledge.score:.6f}"
+            measure = (
+                "Inner product (higher is closer)"
+                if knowledge.metric == "inner_product"
+                else "Squared L2 distance (lower is closer)"
             )
+            lines.append(f"{measure}: {knowledge.score:.6f}")
 
         context_blocks.append(
             "\n".join(lines)
@@ -220,27 +225,29 @@ def main() -> None:
     """
     knowledge_base = KnowledgeBase()
 
+    chair = knowledge_base.get_by_name("chair").label
+    sofa = knowledge_base.get_by_name("sofa").label
     dummy_results = [
         RetrievalResult(
             rank=1,
             faiss_index=100,
             dataset_index=100,
-            label=8,
-            score=0.95,
+            label=chair,
+            score=0.05,
         ),
         RetrievalResult(
             rank=2,
             faiss_index=200,
             dataset_index=200,
-            label=8,
-            score=0.91,
+            label=chair,
+            score=0.09,
         ),
         RetrievalResult(
             rank=3,
             faiss_index=300,
             dataset_index=300,
-            label=32,
-            score=0.74,
+            label=sofa,
+            score=0.26,
         ),
     ]
 

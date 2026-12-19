@@ -62,22 +62,8 @@ LLM
 ```text
 08_pointcloud_rag/
 │
-├── checkpoints/
-├── data/
-│   └── knowledge/
-│       └── modelnet_knowledge.json
-│
-├── embeddings/
-│   ├── embeddings.npy
-│   ├── labels.npy
-│   └── indices.npy
-│
-├── faiss_index/
-│   └── flat_ip.index
-│
-├── logs/
-├── models/
-├── outputs/
+├── knowledge/
+│   └── modelnet.json
 │
 ├── src/
 │   ├── config.py
@@ -93,6 +79,7 @@ LLM
 │   ├── llm.py
 │   ├── rag_pipeline.py
 │   ├── query.py
+│   ├── test_rag.py
 │   └── visualize_result.py
 │
 └── README.md
@@ -102,11 +89,15 @@ LLM
 
 ## 使用データ
 
-ModelNet40は、新規にダウンロードせず、既存のデータを再利用します。
+先に [07の手順](../07_pointcloud_embedding_faiss/README.md) でEmbeddingと索引を生成します。この章の `src/config.py` で `DATASET_TYPE`（`modelnet10` または `modelnet40`）、`NORMALIZE_EMBEDDING`、`INDEX_TYPE` を07に揃えてください。
 
-```text
-../../02_pointnet_classification/data/ModelNet40
-```
+| 参照元 | 使用するファイル |
+| --- | --- |
+| 02 | `data/ModelNet10/` または `data/ModelNet40/` のデータ |
+| 03 | `checkpoints/pointnet2_best_10.pth` または `pointnet2_best_40.pth` |
+| 07 | `embeddings/labels.npy`、`embeddings/indices.npy`、`faiss_index/flat_l2.index` または `flat_ip.index` |
+
+点群番号は07と同じく、学習用とテスト用を順に連結したデータの0始まりの番号です。検索には質問対象の点群自身が含まれることがあります。
 
 DatasetはPyTorch Geometricの `ModelNet` を利用し、
 
@@ -202,8 +193,11 @@ RetrievalResult
 ├── faiss_index
 ├── dataset_index
 ├── label
-└── score
+├── score
+└── metric
 ```
+
+既定の `flat_l2` はユークリッド距離の二乗で、値が小さいほど近い点群です。`flat_ip` は内積で、値が大きいほど似ています。プロンプトにもこの違いを明記します。
 
 検索の流れ
 
@@ -243,11 +237,9 @@ A chair is furniture designed for one person...
 
 のように自然言語の知識へ変換します。
 
-Knowledge BaseはJSONで管理します。
+同梱の [knowledge/modelnet.json](knowledge/modelnet.json) にModelNet40の全クラスの説明があり、ModelNet10でもそのうちの10クラスを使います。両者のラベル番号は異なり、椅子はModelNet40で8、ModelNet10で2です。
 
-```text
-data/knowledge/modelnet_knowledge.json
-```
+説明文を差し替える場合は、この章の `data/knowledge/modelnet_knowledge10.json` または `data/knowledge/modelnet_knowledge40.json` に対象の全クラスを記載します。該当するファイルがあれば優先して読み込みます。
 
 例
 
@@ -258,8 +250,6 @@ data/knowledge/modelnet_knowledge.json
   }
 }
 ```
-
-ModelNet40の40クラスすべてに説明文を用意します。
 
 ---
 
@@ -282,7 +272,7 @@ ModelNet40の40クラスすべてに説明文を用意します。
 Rank 1
 Class: chair
 Description: ...
-Similarity score: ...
+Squared L2 distance (lower is closer): ...
 
 Rank 2
 Class: chair
@@ -423,9 +413,9 @@ Answer
 Retrieval
 ======================================================================
 
-Rank  1 | Class=chair           | Label= 8 | Score=0.962314
-Rank  2 | Class=chair           | Label= 8 | Score=0.941205
-Rank  3 | Class=stool           | Label=32 | Score=0.883102
+Rank  1 | Class=chair           | Label= 8 | Score=0.037686
+Rank  2 | Class=chair           | Label= 8 | Score=0.058795
+Rank  3 | Class=stool           | Label=32 | Score=0.116898
 
 ======================================================================
 LLM Answer

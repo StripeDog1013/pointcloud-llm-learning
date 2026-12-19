@@ -1,0 +1,122 @@
+{
+  "airplane": {
+    "description": "飛行機。胴体から左右に主翼が伸びる。"
+  },
+  "bathtub": {
+    "description": "浴槽。水をためて入浴するための深い容器。"
+  },
+  "bed": {
+    "description": "ベッド。人が横になれる広い寝台を持つ。"
+  },
+  "bench": {
+    "description": "ベンチ。複数人が並んで座れる長い座面を持つ。"
+  },
+  "bookshelf": {
+    "description": "本棚。本を並べて置ける棚板を備える。"
+  },
+  "bottle": {
+    "description": "ボトル。液体などを入れる容器で、多くは口が胴より細い。"
+  },
+  "bowl": {
+    "description": "鉢。上部が開いた丸みのある容器。"
+  },
+  "car": {
+    "description": "自動車。車体と車輪を備えた乗り物。"
+  },
+  "chair": {
+    "description": "椅子。一人用の座面を持ち、一般に背もたれを備える。"
+  },
+  "cone": {
+    "description": "円錐。円形の底面から一つの頂点に向かって細くなる。"
+  },
+  "cup": {
+    "description": "カップ。飲み物などを入れる小型の容器。"
+  },
+  "curtain": {
+    "description": "カーテン。窓などを覆うために垂らす幕。"
+  },
+  "desk": {
+    "description": "机。作業用の平らな天板を持つ家具。"
+  },
+  "door": {
+    "description": "ドア。出入口を開閉する板状の建具。"
+  },
+  "dresser": {
+    "description": "整理だんす。衣類などをしまう引き出しを備える。"
+  },
+  "flower_pot": {
+    "description": "植木鉢。植物を育てるために土を入れる容器。"
+  },
+  "glass_box": {
+    "description": "ガラス箱。箱型のケースとして分類された物体。"
+  },
+  "guitar": {
+    "description": "ギター。弦を張る長いネックと幅の広い胴を持つ楽器。"
+  },
+  "keyboard": {
+    "description": "キーボード。多くのキーを並べた入力機器。"
+  },
+  "lamp": {
+    "description": "ランプ。光源を支える台や傘を備えることがある照明器具。"
+  },
+  "laptop": {
+    "description": "ノートパソコン。画面とキーボードを折りたためる携帯型のコンピューター。"
+  },
+  "mantel": {
+    "description": "暖炉の周囲を囲む装飾枠や上部の棚。"
+  },
+  "monitor": {
+    "description": "モニター。映像を表示するための画面を備える。"
+  },
+  "night_stand": {
+    "description": "ナイトテーブル。ベッドの横に置く小型の家具。"
+  },
+  "person": {
+    "description": "人の形を表すモデル。"
+  },
+  "piano": {
+    "description": "ピアノ。長い鍵盤と弦を収める本体を持つ楽器。"
+  },
+  "plant": {
+    "description": "植物。茎や葉などの形を持つモデル。"
+  },
+  "radio": {
+    "description": "ラジオ。放送を受信して音を出す機器。"
+  },
+  "range_hood": {
+    "description": "レンジフード。調理設備の上で煙や蒸気を集める覆い。"
+  },
+  "sink": {
+    "description": "流し台。水を受けるくぼみを持つ。"
+  },
+  "sofa": {
+    "description": "ソファ。座面と背もたれを備えた腰掛け家具。"
+  },
+  "stairs": {
+    "description": "階段。高さの異なる踏み面が連続する構造。"
+  },
+  "stool": {
+    "description": "スツール。一般に背もたれのない小型の腰掛け。"
+  },
+  "table": {
+    "description": "テーブル。物を載せる天板とそれを支える脚や台を持つ。"
+  },
+  "tent": {
+    "description": "テント。骨組みに幕を張って作る簡易な覆い。"
+  },
+  "toilet": {
+    "description": "トイレの便器。水を受ける鉢状の部分を持つ。"
+  },
+  "tv_stand": {
+    "description": "テレビ台。テレビや周辺機器を置くための家具。"
+  },
+  "vase": {
+    "description": "花瓶。切り花などを生けるための容器。"
+  },
+  "wardrobe": {
+    "description": "洋服だんす。衣類を掛けて収納できる縦長の家具。"
+  },
+  "xbox": {
+    "description": "Xboxとして分類された家庭用ゲーム機。"
+  }
+}
