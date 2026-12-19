@@ -21,10 +21,8 @@
 ```text
 07_pointcloud_embedding_faiss/
 │
-├── checkpoints/
-├── data/
-├── outputs/
-├── logs/
+├── embeddings/
+├── faiss_index/
 │
 ├── src/
 │   ├── config.py
@@ -33,6 +31,8 @@
 │   ├── model_utils.py
 │   ├── pointnet2_layers.py
 │   ├── embedding_model.py
+│   ├── embedding_utils.py
+│   ├── test_search.py
 │   ├── build_embeddings.py
 │   ├── build_faiss_index.py
 │   ├── search.py
@@ -116,6 +116,15 @@ Embedding同士の距離を比較することで、
 
 # Embedding生成
 
+先に [03](../03_pointnet2_classification/README.md) でPointNet++を学習し、この章の `src/config.py` の `DATASET_TYPE` を学習時の値に揃えます。03の初期値は `modelnet10`、この章は `modelnet40` です。
+
+| 設定 | 02のデータ | 03の学習済み重み |
+| --- | --- | --- |
+| `modelnet10` | `data/ModelNet10/` | `checkpoints/pointnet2_best_10.pth` |
+| `modelnet40` | `data/ModelNet40/` | `checkpoints/pointnet2_best_40.pth` |
+
+データと重みのパスは自動で切り替わります。生成物の保存先は共通なので、データセットや重みを変えたときはEmbeddingとFAISS索引の両方を作り直します。
+
 各コマンドは、この章の `src` ディレクトリで実行します。
 
 ```
@@ -125,8 +134,7 @@ pixi run python build_embeddings.py
 生成されるファイル
 
 ```
-outputs/
-
+embeddings/
 ├── embeddings.npy
 ├── labels.npy
 └── indices.npy
@@ -140,10 +148,10 @@ outputs/
 (num_samples, embedding_dim)
 ```
 
-例
+ModelNet10では学習用3,991件、テスト用908件の順に連結します。
 
 ```
-(3991, 1024)
+(4899, 1024)
 ```
 
 ---
@@ -179,12 +187,11 @@ pixi run python build_faiss_index.py
 生成されるファイル
 
 ```
-outputs/
-
-└── pointcloud.index
+faiss_index/
+└── flat_l2.index
 ```
 
-このIndexにはEmbeddingのみが保存されます。
+`INDEX_TYPE = "flat_ip"` の場合は `flat_ip.index` に保存します。クラスと元データの番号は `labels.npy` と `indices.npy` から取得します。
 
 ---
 
@@ -194,16 +201,14 @@ outputs/
 pixi run python search.py
 ```
 
-例
+登録済みの点群を指定するため、自分自身も検索候補に含まれます。取得件数は `TOP_K` と登録件数の小さい方が上限です。以下はModelNet10の表示例です。
 
 ```
-Query Label : chair
+Query Label : 0
 
-1  label=chair
-2  label=chair
-3  label=chair
-4  label=chair
-5  label=chair
+1  index=    0  label= 0  score=0.000000
+2  index=   34  label= 0  score=0.019728
+3  index= 4035  label= 0  score=0.022081
 ```
 
 ---
@@ -261,10 +266,10 @@ Nearest Neighbor Search
 
 ## IndexFlatL2
 
-ユークリッド距離
+ユークリッド距離の二乗
 
 ```
-distance = ||x - y||
+distance = ||x - y||²
 ```
 
 特徴量同士の距離が近いほど類似していると判断します。

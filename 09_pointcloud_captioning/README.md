@@ -57,7 +57,7 @@ pixi run python caption.py --file ../data/sample.npy --visualize
 | 類似検索 | `07_pointcloud_embedding_faiss/embeddings/` の `embeddings.npy`、`labels.npy`、`indices.npy` と `faiss_index/flat_l2.index` |
 
 1. [03](../03_pointnet2_classification/README.md) の `src/config.py` の `DATASET_TYPE` を `"modelnet10"` または `"modelnet40"` に設定します。03の `src` で `pixi run python train.py` を実行します。データは02のディレクトリに置かれます。
-2. 検索を使う場合は [07](../07_pointcloud_embedding_faiss/README.md) の `src/config.py` で `DATASET_TYPE` を同じ値にし、`TRAIN_DIR` と `TEST_DIR` を両方とも `../../02_pointnet_classification/data/ModelNet10/` または `../../02_pointnet_classification/data/ModelNet40/` に合わせます。`NORMALIZE_EMBEDDING = True`、`INDEX_TYPE = "flat_l2"` を使います。
+2. 検索を使う場合は [07](../07_pointcloud_embedding_faiss/README.md) の `src/config.py` で `DATASET_TYPE` を同じ値にします。データと重みのパスは自動で切り替わります。`NORMALIZE_EMBEDDING = True`、`INDEX_TYPE = "flat_l2"` を使います。
 3. 07の `src` で `pixi run python build_embeddings.py`、続いて `pixi run python build_faiss_index.py` を実行します。07は両データセットで同じ保存先を使うので、切り替える際は必要に応じて既存の成果物を退避してください。
 
 09の `src` に戻って実行します。

@@ -4,6 +4,16 @@ config.py
 プロジェクト共通設定
 """
 
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from common.modelnet import modelnet_names, modelnet_root
+
+SECTION = Path(__file__).resolve().parents[1]
+ROOT = SECTION.parent
+
+
 # ==============================================================================
 # GPU設定
 # ==============================================================================
@@ -21,17 +31,9 @@ USE_CUDA_VISIBLE_DEVICES = True
 # Dataset
 # ==============================================================================
 
-DATASET_TYPE = "modelnet40"      # modelnet10 / modelnet40 / folder
-
-NUM_CLASSES = (
-    10
-    if DATASET_TYPE == "modelnet10"
-    else 40
-)
-
-TRAIN_DIR =  "../../02_pointnet_classification/data/ModelNet40/" # "../data/train"
-
-TEST_DIR = "../../02_pointnet_classification/data/ModelNet40/" # "../data/test"
+DATASET_TYPE = "modelnet40"  # modelnet10 / modelnet40
+NUM_CLASSES = len(modelnet_names(DATASET_TYPE))
+TRAIN_DIR = TEST_DIR = modelnet_root(DATASET_TYPE)
 
 NUM_POINTS = 1024
 
@@ -45,7 +47,7 @@ RANDOM_SEED = 42
 # Checkpoint
 # ==============================================================================
 
-CHECKPOINT_DIR = "../checkpoints"
+CHECKPOINT_DIR = ROOT / "03_pointnet2_classification/checkpoints"
 
 CHECKPOINT_NAME = (
     "pointnet2_best_10.pth"
@@ -60,7 +62,7 @@ CHECKPOINT_NAME = (
 # 使用するバックボーン
 BACKBONE = "pointnet2"
 
-POINTNET2_CHECKPOINT_PATH = "../../03_pointnet2_classification/checkpoints/" + CHECKPOINT_NAME
+POINTNET2_CHECKPOINT_PATH = CHECKPOINT_DIR / CHECKPOINT_NAME
 
 # PointNet++ Global Feature次元
 EMBEDDING_DIM = 1024
@@ -105,7 +107,7 @@ TOP_K = 5
 # Embedding保存
 # ==============================================================================
 
-EMBEDDING_DIR = "../embeddings"
+EMBEDDING_DIR = SECTION / "embeddings"
 
 EMBEDDING_FILE = (
     f"{EMBEDDING_DIR}/embeddings.npy"
@@ -123,7 +125,7 @@ INDEX_FILE = (
 # FAISS Index
 # ==============================================================================
 
-FAISS_INDEX_DIR = "../faiss_index"
+FAISS_INDEX_DIR = SECTION / "faiss_index"
 
 FAISS_INDEX_FILE = (
     f"{FAISS_INDEX_DIR}/{INDEX_TYPE}.index"

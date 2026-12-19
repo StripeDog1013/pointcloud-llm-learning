@@ -9,6 +9,7 @@ from pathlib import Path
 import faiss
 import numpy as np
 
+from embedding_utils import validate_data
 from config import (
     EMBEDDING_FILE,
     FAISS_INDEX_FILE,
@@ -23,26 +24,10 @@ def load_embedding_data():
     Embedding関連データを読み込む。
     """
 
-    embeddings = np.load(
-        EMBEDDING_FILE,
-        allow_pickle=False,
-    ).astype(np.float32)
-
-    labels = np.load(
-        LABEL_FILE,
-        allow_pickle=False,
-    ).astype(np.int64)
-
-    indices = np.load(
-        INDEX_FILE,
-        allow_pickle=False,
-    ).astype(np.int64)
-
-    return (
-        embeddings,
-        labels,
-        indices,
-    )
+    embeddings = np.load(EMBEDDING_FILE, allow_pickle=False).astype(np.float32, copy=False)
+    labels = np.load(LABEL_FILE, allow_pickle=False)
+    indices = np.load(INDEX_FILE, allow_pickle=False)
+    return embeddings, labels, indices
 
 
 def load_faiss_index():
@@ -73,15 +58,18 @@ def search(
     類似検索を実行する。
     """
 
-    distances, neighbors = index.search(
-        query_embedding,
-        top_k,
-    )
+    query = np.asarray(query_embedding, dtype=np.float32)
+    if query.ndim == 1:
+        query = query[None, :]
+    if query.shape != (1, index.d) or not np.isfinite(query).all():
+        raise ValueError(f"Query must be a finite vector of length {index.d}.")
+    if top_k <= 0 or not index.ntotal:
+        raise ValueError("正の検索件数と空でないFAISS索引が必要です。")
 
-    return (
-        distances[0],
-        neighbors[0],
-    )
+    # FAISSは候補が足りない場合に-1を返す。配列の末尾を誤って参照しない。
+    distances, neighbors = index.search(query, min(top_k, index.ntotal))
+    valid = neighbors[0] >= 0
+    return distances[0, valid], neighbors[0, valid]
 
 
 def print_result(
@@ -125,6 +113,7 @@ def main():
     )
 
     index = load_faiss_index()
+    validate_data(embeddings, labels, indices, index)
 
     print(
         f"Embedding shape : {embeddings.shape}"
@@ -144,7 +133,11 @@ def main():
         if sample.lower() == "q":
             break
 
-        sample = int(sample)
+        try:
+            sample = int(sample)
+        except ValueError:
+            print("整数またはqを入力してください。")
+            continue
 
         if sample < 0 or sample >= len(
             embeddings

@@ -8,6 +8,7 @@ import numpy as np
 import torch
 
 from config import TOP_K
+from embedding_utils import validate_data
 from dataset import (
     get_all_dataset,
     get_class_names,
@@ -302,49 +303,6 @@ def visualize_results(
     )
 
 
-def validate_data(
-    embeddings: np.ndarray,
-    labels: np.ndarray,
-    indices: np.ndarray,
-    index,
-    dataset,
-) -> None:
-    """
-    各データの件数が一致しているか確認する。
-    """
-    num_embeddings = len(embeddings)
-
-    if len(labels) != num_embeddings:
-        raise ValueError(
-            "embeddingsとlabelsの件数が一致しません。"
-        )
-
-    if len(indices) != num_embeddings:
-        raise ValueError(
-            "embeddingsとindicesの件数が一致しません。"
-        )
-
-    if index.ntotal != num_embeddings:
-        raise ValueError(
-            "FAISS IndexとEmbeddingの件数が一致しません。"
-            f"\nFAISS : {index.ntotal}"
-            f"\nEmbedding: {num_embeddings}"
-        )
-
-    if len(indices) > 0:
-        max_index = int(
-            indices.max()
-        )
-
-        if max_index >= len(dataset):
-            raise IndexError(
-                "indices.npyにデータセット範囲外の"
-                "インデックスが含まれています。"
-                f"\n最大index: {max_index}"
-                f"\nDataset size: {len(dataset)}"
-            )
-
-
 def main() -> None:
     embeddings, labels, indices = (
         load_embedding_data()
@@ -355,8 +313,10 @@ def main() -> None:
 
     faiss_index = load_faiss_index()
 
-    dataset = get_all_dataset()
     class_names = get_class_names()
+    if not np.array_equal(np.unique(labels), np.arange(len(class_names))):
+        raise ValueError("labels.npyとDATASET_TYPEのクラス数が一致しません。")
+    dataset = get_all_dataset()
 
     validate_data(
         embeddings=embeddings,

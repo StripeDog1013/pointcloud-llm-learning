@@ -7,9 +7,6 @@ ModelNetデータセットのEmbeddingを生成する。
 
 import os
 from pathlib import Path
-import random
-import sys
-from typing import Any
 
 import numpy as np
 import torch
@@ -51,143 +48,24 @@ from embedding_model import (  # noqa: E402
 )
 
 
-# ==============================================================================
-# 乱数固定
-# ==============================================================================
+from common.device import get_torch_device
+from common.train_utils import (
+    extract_state_dict,
+    load_checkpoint,
+    remove_module_prefix,
+    seed_everything as set_random_seed,
+)
 
-def set_random_seed(
-    seed: int,
-) -> None:
-    """
-    再現性のため乱数シードを固定する。
-    """
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-
-# ==============================================================================
-# デバイス
-# ==============================================================================
 
 def get_device() -> torch.device:
-    """
-    使用するデバイスを取得する。
-    """
-    if torch.cuda.is_available():
-        return torch.device(
-            f"cuda:{CUDA_ID}"
-        )
-
-    if torch.backends.mps.is_available():
-        return torch.device("mps")
-
-    return torch.device("cpu")
+    return get_torch_device(CUDA_ID)
 
 
-# ==============================================================================
-# Checkpoint
-# ==============================================================================
-
-def extract_state_dict(
-    checkpoint: Any,
-) -> dict[str, torch.Tensor]:
-    """
-    Checkpointからstate_dictを取得する。
-
-    次の保存形式に対応する。
-
-    - torch.save(model.state_dict(), path)
-    - {"model_state_dict": ...}
-    - {"state_dict": ...}
-    - {"model": ...}
-    """
-    if not isinstance(checkpoint, dict):
-        raise TypeError(
-            "Checkpoint must be a dictionary."
-        )
-
-    for key in (
-        "model_state_dict",
-        "state_dict",
-        "model",
-    ):
-        state_dict = checkpoint.get(key)
-
-        if isinstance(state_dict, dict):
-            return state_dict
-
-    if all(
-        isinstance(value, torch.Tensor)
-        for value in checkpoint.values()
-    ):
-        return checkpoint
-
-    raise KeyError(
-        "Checkpointからstate_dictを取得できません。"
-    )
-
-
-def remove_module_prefix(
-    state_dict: dict[str, torch.Tensor],
-) -> dict[str, torch.Tensor]:
-    """
-    DataParallel/DDPで付加されたmodule.を削除する。
-    """
-    return {
-        (
-            key.removeprefix("module.")
-        ): value
-        for key, value in state_dict.items()
-    }
-
-
-def load_backbone(
-    device: torch.device,
-) -> PointNet2Classifier:
-    """
-    学習済みPointNet++分類モデルを読み込む。
-    """
-    checkpoint_path = Path(
-        POINTNET2_CHECKPOINT_PATH
-    ).resolve()
-
-    if not checkpoint_path.exists():
-        raise FileNotFoundError(
-            "Checkpointが見つかりません。"
-            f"\npath: {checkpoint_path}"
-        )
-
-    model = PointNet2Classifier(
-        num_classes=NUM_CLASSES,
-    )
-
-    checkpoint = torch.load(
-        checkpoint_path,
-        map_location=device,
-        weights_only=True,
-    )
-
-    state_dict = extract_state_dict(
-        checkpoint
-    )
-
-    state_dict = remove_module_prefix(
-        state_dict
-    )
-
-    model.load_state_dict(
-        state_dict,
-        strict=True,
-    )
-
-    model.to(device)
-    model.eval()
-
-    return model
+def load_backbone(device: torch.device) -> PointNet2Classifier:
+    """03の学習済み重みを読み込んで評価モードにする。"""
+    model = PointNet2Classifier(num_classes=NUM_CLASSES)
+    load_checkpoint(model, None, POINTNET2_CHECKPOINT_PATH)
+    return model.to(device).eval()
 
 
 # ==============================================================================
