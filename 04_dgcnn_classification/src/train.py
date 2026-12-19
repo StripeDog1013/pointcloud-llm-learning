@@ -147,7 +147,7 @@ def main():
 
     print(f"Saved train params : {log_path}")
 
-    best_accuracy = 0.0
+    best_accuracy = -1.0  # 初回の正解率が0でも保存する
 
     print_subheader("Start Training")
 
