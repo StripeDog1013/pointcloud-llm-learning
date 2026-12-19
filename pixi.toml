@@ -62,3 +62,4 @@ cuda = ["cuda"]
 check-env = { cmd = "python check_all.py", cwd = "00_env_check/src" }
 build-faiss-index = { cmd = "python build_faiss_index.py", cwd = "07_pointcloud_embedding_faiss/src" }
 visualize-search = { cmd = "python visualize_search.py", cwd = "07_pointcloud_embedding_faiss/src" }
+caption = { cmd = "python caption.py", cwd = "09_pointcloud_captioning/src" }

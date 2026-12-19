@@ -8,16 +8,12 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from config import (
-    NUM_CLASSES,
-    SA1_NUM_POINTS,
-    SA1_NUM_SAMPLES,
-    SA1_RADIUS,
-    SA2_NUM_POINTS,
-    SA2_NUM_SAMPLES,
-    SA2_RADIUS,
-)
-from pointnet2_layers import PointNetSetAbstraction
+if __package__:  # 09以降から使う場合も、この章の設定と層を参照する
+    from . import config
+    from .pointnet2_layers import PointNetSetAbstraction
+else:
+    import config
+    from pointnet2_layers import PointNetSetAbstraction
 
 
 class PointNet2Classifier(nn.Module):
@@ -31,22 +27,22 @@ class PointNet2Classifier(nn.Module):
         logits: (B, num_classes)
     """
 
-    def __init__(self, num_classes: int = NUM_CLASSES):
+    def __init__(self, num_classes: int = config.NUM_CLASSES):
         super().__init__()
 
         self.sa1 = PointNetSetAbstraction(
-            num_centroids=SA1_NUM_POINTS,
-            radius=SA1_RADIUS,
-            num_samples=SA1_NUM_SAMPLES,
+            num_centroids=config.SA1_NUM_POINTS,
+            radius=config.SA1_RADIUS,
+            num_samples=config.SA1_NUM_SAMPLES,
             in_channels=3,
             mlp_channels=[64, 64, 128],
             group_all=False,
         )
 
         self.sa2 = PointNetSetAbstraction(
-            num_centroids=SA2_NUM_POINTS,
-            radius=SA2_RADIUS,
-            num_samples=SA2_NUM_SAMPLES,
+            num_centroids=config.SA2_NUM_POINTS,
+            radius=config.SA2_RADIUS,
+            num_samples=config.SA2_NUM_SAMPLES,
             in_channels=128 + 3,
             mlp_channels=[128, 128, 256],
             group_all=False,
@@ -133,6 +129,10 @@ class PointNet2Classifier(nn.Module):
         """
         x = self.forward_features(x)
         # (B, N, 3) -> (B, 1024)
+        return self.classify_features(x)
+
+    def classify_features(self, x: torch.Tensor) -> torch.Tensor:
+        """検索と分類で同じサンプリング結果を使うための分類ヘッド。"""
 
         x = F.relu(self.bn1(self.fc1(x)))
         # (B, 1024) -> (B, 512)
@@ -162,7 +162,7 @@ def count_parameters(model: nn.Module) -> int:
 
 def main():
     model = PointNet2Classifier(
-        num_classes=NUM_CLASSES,
+        num_classes=config.NUM_CLASSES,
     )
 
     dummy_points = torch.randn(4, 1024, 3)

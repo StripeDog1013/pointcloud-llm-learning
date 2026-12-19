@@ -11,14 +11,10 @@ from transformers import (
     AutoTokenizer,
 )
 
-from config import (
-    CUDA_ID,
-    LLM_DO_SAMPLE,
-    LLM_MAX_NEW_TOKENS,
-    LLM_MODEL_NAME,
-    LLM_TEMPERATURE,
-    LLM_TOP_P,
-)
+if __package__:
+    from . import config
+else:
+    import config
 
 
 class LocalLLM:
@@ -38,7 +34,7 @@ class LocalLLM:
 
     def __init__(
         self,
-        model_name: str = LLM_MODEL_NAME,
+        model_name: str = config.LLM_MODEL_NAME,
         device: torch.device | None = None,
     ) -> None:
         self.model_name = model_name
@@ -82,7 +78,7 @@ class LocalLLM:
         """
         if torch.cuda.is_available():
             return torch.device(
-                f"cuda:{CUDA_ID}"
+                f"cuda:{config.CUDA_ID}"
             )
 
         if (
@@ -155,6 +151,8 @@ class LocalLLM:
             for key, value
             in inputs.items()
         }
+        if not inputs["input_ids"].numel():
+            raise ValueError("トークン列が空です。モデルとTokenizerの組み合わせを確認してください。")
 
         # input_ids:
         # (1, sequence_length)
@@ -169,7 +167,7 @@ class LocalLLM:
         self,
         messages: list[dict[str, str]],
         max_new_tokens: int = (
-            LLM_MAX_NEW_TOKENS
+            config.LLM_MAX_NEW_TOKENS
         ),
     ) -> str:
         """
@@ -204,20 +202,20 @@ class LocalLLM:
                 max_new_tokens
             ),
             "do_sample": (
-                LLM_DO_SAMPLE
+                config.LLM_DO_SAMPLE
             ),
             "pad_token_id": (
                 self.tokenizer.eos_token_id
             ),
         }
 
-        if LLM_DO_SAMPLE:
+        if config.LLM_DO_SAMPLE:
             generation_kwargs.update(
                 {
                     "temperature": (
-                        LLM_TEMPERATURE
+                        config.LLM_TEMPERATURE
                     ),
-                    "top_p": LLM_TOP_P,
+                    "top_p": config.LLM_TOP_P,
                 }
             )
 

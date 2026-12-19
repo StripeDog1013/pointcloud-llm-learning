@@ -48,3 +48,11 @@ pixi run jupyter lab
 ```
 
 VS Code では `Python: Select Interpreter` から `.pixi/envs/default/bin/python`（Windows の場合は `.pixi/envs/default/python.exe`）を選択し、スクリプトのあるディレクトリで実行してください。
+
+## 点群と言語を組み合わせる（09〜12）
+
+環境構築後、リポジトリのルートで実行できます。標準のデモは球、直方体、円柱を生成するので、ModelNet、学習済みの重み、外部APIは不要です。
+
+| 章 | 試すこと | コマンド |
+| --- | --- | --- |
+| [09 Point Cloud Captioning](09_pointcloud_captioning/README.md) | 直方体の形や寸法を説明する | `pixi run caption --index 1` |

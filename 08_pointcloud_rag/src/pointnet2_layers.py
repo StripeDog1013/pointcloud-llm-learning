@@ -8,10 +8,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from model_utils import (
-    sample_and_group,
-    sample_and_group_all,
-)
+if __package__:
+    from .model_utils import sample_and_group, sample_and_group_all
+else:
+    from model_utils import sample_and_group, sample_and_group_all
 
 
 class PointNetSetAbstraction(nn.Module):

@@ -18,12 +18,10 @@ from torch_geometric.transforms import SamplePoints
 
 
 
-from config import (
-    DATASET_TYPE,
-    NUM_POINTS,
-    TEST_DIR,
-    TRAIN_DIR,
-)
+if __package__:
+    from .config import DATASET_TYPE, NUM_POINTS, TEST_DIR, TRAIN_DIR
+else:
+    from config import DATASET_TYPE, NUM_POINTS, TEST_DIR, TRAIN_DIR
 
 MODELNET10_CLASS_NAMES = [
     "bathtub",
