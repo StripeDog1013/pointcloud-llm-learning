@@ -4,7 +4,7 @@ load_point_cloud.py
 点群ファイルの読み込み
 """
 
-from pathlib import Path
+from config import DATA_DIR
 
 from utils import (
     load_point_cloud,
@@ -17,8 +17,7 @@ from utils import (
 def main():
     print_header("Load Point Cloud")
 
-    data_dir = Path("../data")
-    file_path = data_dir / "bun000.ply"
+    file_path = DATA_DIR / "bun000.ply"
 
     print(f"Loading : {file_path}")
 

@@ -5,7 +5,7 @@ Axis Aligned Bounding Box(AABB)と
 Oriented Bounding Box(OBB)を計算する
 """
 
-from pathlib import Path
+from config import DATA_DIR
 
 from utils import (
     load_point_cloud,
@@ -19,8 +19,7 @@ from utils import (
 def main():
     print_header("Compute Bounding Box")
 
-    data_dir = Path("../data")
-    input_path = data_dir / "bun000.ply"
+    input_path = DATA_DIR / "bun000.ply"
 
     print_subheader("Load Point Cloud")
 

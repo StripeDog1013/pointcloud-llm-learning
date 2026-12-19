@@ -4,7 +4,7 @@ nearest_neighbor.py
 KDTreeを使って近傍点探索を行う
 """
 
-from pathlib import Path
+from config import DATA_DIR
 
 import open3d as o3d
 
@@ -20,8 +20,7 @@ from utils import (
 def main():
     print_header("Nearest Neighbor Search")
 
-    data_dir = Path("../data")
-    input_path = data_dir / "bun000.ply"
+    input_path = DATA_DIR / "bun000.ply"
 
     print_subheader("Load Point Cloud")
     point_cloud = load_point_cloud(str(input_path))

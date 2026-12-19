@@ -4,7 +4,7 @@ transform_point_cloud.py
 点群の座標変換を行う
 """
 
-from pathlib import Path
+from config import DATA_DIR
 import copy
 import math
 
@@ -25,8 +25,7 @@ from utils import (
 def main():
     print_header("Transform Point Cloud")
 
-    data_dir = Path("../data")
-    input_path = data_dir / "bun000.ply"
+    input_path = DATA_DIR / "bun000.ply"
 
     output_dir = create_output_dir()
     output_path = output_dir / "bun000_transformed.ply"

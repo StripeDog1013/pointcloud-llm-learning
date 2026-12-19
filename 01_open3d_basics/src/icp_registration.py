@@ -4,13 +4,12 @@ icp_registration.py
 ICPを使って2つの点群を位置合わせする
 """
 
-from pathlib import Path
 import copy
 
 import numpy as np
 import open3d as o3d
 
-from config import VOXEL_SIZE
+from config import DATA_DIR, VOXEL_SIZE
 from utils import (
     load_point_cloud,
     print_header,
@@ -46,9 +45,8 @@ def draw_registration_result(
 def main():
     print_header("ICP Registration")
 
-    data_dir = Path("../data")
-    source_path = data_dir / "bun045.ply"
-    target_path = data_dir / "bun000.ply"
+    source_path = DATA_DIR / "bun045.ply"
+    target_path = DATA_DIR / "bun000.ply"
 
     print_subheader("Load Point Clouds")
     source = load_point_cloud(str(source_path))

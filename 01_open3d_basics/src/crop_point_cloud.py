@@ -4,7 +4,7 @@ crop_point_cloud.py
 点群を指定範囲で切り出す
 """
 
-from pathlib import Path
+from config import DATA_DIR
 
 import open3d as o3d
 
@@ -22,8 +22,7 @@ from utils import (
 def main():
     print_header("Crop Point Cloud")
 
-    data_dir = Path("../data")
-    input_path = data_dir / "bun000.ply"
+    input_path = DATA_DIR / "bun000.ply"
 
     output_dir = create_output_dir()
     output_path = output_dir / "bun000_cropped.ply"

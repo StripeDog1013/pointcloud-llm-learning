@@ -4,7 +4,7 @@ visualize_point_cloud.py
 点群の可視化
 """
 
-from pathlib import Path
+from config import DATA_DIR
 
 from utils import (
     load_point_cloud,
@@ -28,12 +28,10 @@ POINT_CLOUD_FILES = [
 def main():
     print_header("Visualize Point Clouds")
 
-    data_dir = Path("../data")
-
     for file_name in POINT_CLOUD_FILES:
         print_subheader(file_name)
 
-        file_path = data_dir / file_name
+        file_path = DATA_DIR / file_name
 
         point_cloud = load_point_cloud(str(file_path))
 

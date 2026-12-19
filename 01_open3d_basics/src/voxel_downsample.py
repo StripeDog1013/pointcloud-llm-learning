@@ -4,9 +4,8 @@ voxel_downsample.py
 Voxel Down Samplingで点群を間引く
 """
 
-from pathlib import Path
 
-from config import VOXEL_SIZE
+from config import DATA_DIR, VOXEL_SIZE
 from utils import (
     create_output_dir,
     load_point_cloud,
@@ -21,8 +20,7 @@ from utils import (
 def main():
     print_header("Voxel Down Sampling")
 
-    data_dir = Path("../data")
-    input_path = data_dir / "bun000.ply"
+    input_path = DATA_DIR / "bun000.ply"
 
     output_dir = create_output_dir()
     output_path = output_dir / "bun000_downsampled.ply"

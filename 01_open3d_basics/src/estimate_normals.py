@@ -4,11 +4,10 @@ estimate_normals.py
 点群の法線ベクトルを推定する
 """
 
-from pathlib import Path
 
 import open3d as o3d
 
-from config import MAX_NN, NORMAL_RADIUS
+from config import DATA_DIR, MAX_NN, NORMAL_RADIUS
 from utils import (
     create_output_dir,
     load_point_cloud,
@@ -23,8 +22,7 @@ from utils import (
 def main():
     print_header("Estimate Normals")
 
-    data_dir = Path("../data")
-    input_path = data_dir / "bun000.ply"
+    input_path = DATA_DIR / "bun000.ply"
 
     output_dir = create_output_dir()
     output_path = output_dir / "bun000_with_normals.ply"
