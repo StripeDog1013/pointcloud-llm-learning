@@ -12,34 +12,12 @@ PointNet++ Part Segmentationモデルの学習。
 Validation Instance mIoUが最良のモデルを保存する。
 """
 
-import sys
 from pathlib import Path
 
 import torch
 import torch.nn as nn
 import torch.optim as optim
 from tqdm import tqdm
-
-# common/ をimportできるようにする
-sys.path.append(
-    str(Path(__file__).resolve().parents[2])
-)
-
-from common.device import (
-    get_device,
-    print_device_info,
-)
-from common.log_utils import save_json
-from common.path_utils import create_directory
-from common.run_utils import timer
-from common.train_utils import (
-    save_checkpoint,
-    seed_everything,
-)
-from common.utils import (
-    print_header,
-    print_subheader,
-)
 
 from config import (
     BATCH_SIZE,
@@ -60,6 +38,18 @@ from config import (
     RANDOM_SEED,
     SA_CONFIG,
     WEIGHT_DECAY,
+)
+from common.device import get_device
+from common.log_utils import save_json
+from common.path_utils import create_directory
+from common.run_utils import timer
+from common.train_utils import (
+    save_checkpoint,
+    seed_everything,
+)
+from common.utils import (
+    print_header,
+    print_subheader,
 )
 from dataset import get_dataloaders
 from model import PointNet2PartSegmentation
@@ -207,13 +197,7 @@ def main() -> None:
         RANDOM_SEED
     )
 
-    device = get_device(
-        cuda_id=CUDA_ID,
-    )
-
-    print_device_info(
-        cuda_id=CUDA_ID,
-    )
+    device = get_device(CUDA_ID, verbose=True)
 
     checkpoint_dir = create_directory(
         CHECKPOINT_DIR

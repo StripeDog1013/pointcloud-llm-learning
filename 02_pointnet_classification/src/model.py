@@ -8,7 +8,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from config import NUM_CLASSES
+from config import NUM_CLASSES, REGULARIZATION_WEIGHT
+from common.train_utils import count_parameters
 
 
 class TNet(nn.Module):
@@ -218,15 +219,10 @@ def feature_transform_regularizer(
     return loss
 
 
-def count_parameters(model: nn.Module) -> int:
-    """
-    学習対象パラメータ数を返す。
-    """
-    return sum(
-        p.numel()
-        for p in model.parameters()
-        if p.requires_grad
-    )
+def regularization(output) -> torch.Tensor:
+    """学習と評価で同じ重みの正則化項を加える。"""
+    _, _, transform = output
+    return REGULARIZATION_WEIGHT * feature_transform_regularizer(transform)
 
 
 def main():

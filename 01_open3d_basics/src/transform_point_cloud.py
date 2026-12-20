@@ -4,34 +4,22 @@ transform_point_cloud.py
 点群の座標変換を行う
 """
 
-from config import DATA_DIR
 import copy
 import math
 
-import numpy as np
-import open3d as o3d
-
-from utils import (
-    create_output_dir,
-    load_point_cloud,
-    print_header,
-    print_point_cloud_info,
-    print_subheader,
-    save_point_cloud,
-    visualize,
-)
+from config import OUTPUT_DIR, SAMPLE_PATH
+from common.point_io import load_point_cloud, print_point_cloud_info, save_point_cloud
+from common.utils import print_header, print_subheader
+from common.visualize_utils import visualize
 
 
 def main():
     print_header("Transform Point Cloud")
 
-    input_path = DATA_DIR / "bun000.ply"
-
-    output_dir = create_output_dir()
-    output_path = output_dir / "bun000_transformed.ply"
+    output_path = OUTPUT_DIR / "bun000_transformed.ply"
 
     print_subheader("Load Point Cloud")
-    point_cloud = load_point_cloud(str(input_path))
+    point_cloud = load_point_cloud(SAMPLE_PATH)
     print_point_cloud_info(point_cloud)
 
     transformed = copy.deepcopy(point_cloud)
@@ -67,7 +55,7 @@ def main():
     print_point_cloud_info(transformed)
 
     print_subheader("Save Transformed Point Cloud")
-    save_point_cloud(transformed, str(output_path))
+    save_point_cloud(transformed, output_path)
     print(f"Saved : {output_path}")
 
     original = copy.deepcopy(point_cloud)

@@ -7,9 +7,10 @@ import numpy as np
 import torch
 
 from common.cloud_data import (
-    DEMO_NAMES, SECTION07, SPLIT_SIZES, class_names, demo_points, encode_pointnet,
+    DEMO_NAMES, SPLIT_SIZES, class_names, demo_points, encode_pointnet,
     load_embeddings,
 )
+from common.embedding_paths import faiss_index_path
 
 
 def measure(xyz: np.ndarray) -> dict:
@@ -89,7 +90,7 @@ class CloudAnalysis:
             train = len(names)
         else:
             gallery, labels = load_embeddings(self.dataset)
-            path = SECTION07 / "faiss_index/flat_l2.index"
+            path = faiss_index_path("flat_l2")
             if not path.is_file():
                 raise FileNotFoundError(f"07でflat_l2索引を作成してください。{path}")
             index = faiss.read_index(str(path))

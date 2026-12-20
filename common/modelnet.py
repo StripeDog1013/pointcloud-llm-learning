@@ -3,8 +3,9 @@
 from pathlib import Path
 
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import ConcatDataset, Dataset
 
+from common.defaults import NUM_POINTS
 from common.path_utils import get_project_root
 from common.point_utils import normalize_points_tensor
 
@@ -86,7 +87,7 @@ class ModelNetDataset(Dataset):
         self,
         root_dir: str | Path,
         train: bool = True,
-        num_points: int = 1024,
+        num_points: int = NUM_POINTS,
         name: str = "10",
     ):
         from torch_geometric.datasets import ModelNet
@@ -123,3 +124,30 @@ class ModelNetSplit(ModelNetDataset):
             raise ValueError("split must be 'train' or 'test'.")
         name = str(len(modelnet_names(self.dataset_type)))
         super().__init__(self.data_dir, self.split == "train", num_points, name)
+
+
+def modelnet_splits(
+    dataset_type: str,
+    num_points: int,
+    *,
+    train_dir: str | Path | None = None,
+    test_dir: str | Path | None = None,
+) -> tuple[ModelNetSplit, ModelNetSplit]:
+    """指定がない場合は02のデータを使い、trainとtestを順に読み込む。"""
+    if train_dir is None:
+        train_dir = modelnet_root(dataset_type)
+    if test_dir is None:
+        test_dir = modelnet_root(dataset_type)
+    return (
+        ModelNetSplit(train_dir, dataset_type, "train", num_points),
+        ModelNetSplit(test_dir, dataset_type, "test", num_points),
+    )
+
+
+def combined_modelnet(config) -> ConcatDataset:
+    """07のEmbedding・08の検索に共通のデータ番号を割り当てる。"""
+    splits = modelnet_splits(
+        config.DATASET_TYPE, config.NUM_POINTS,
+        train_dir=config.TRAIN_DIR, test_dir=config.TEST_DIR,
+    )
+    return ConcatDataset(splits)

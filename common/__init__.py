@@ -3,12 +3,12 @@
 from importlib import import_module
 
 _EXPORTS = {
-    "device": ("get_device", "print_device_info"),
+    "device": ("get_device", "get_torch_device", "print_device_info", "seed_everything", "set_seed"),
     "log_utils": ("get_timestamp", "save_json", "load_json"),
     "path_utils": ("create_directory",),
     "point_io": ("load_point_cloud", "save_point_cloud", "print_point_cloud_info"),
     "point_utils": ("normalize_points_numpy", "normalize_points_tensor", "sample_points_numpy"),
-    "train_utils": ("calculate_accuracy", "load_checkpoint", "save_checkpoint", "seed_everything"),
+    "train_utils": ("calculate_accuracy", "load_checkpoint", "save_checkpoint", "count_parameters"),
     "visualize_utils": ("visualize",),
     "run_utils": ("run_steps",),
 }

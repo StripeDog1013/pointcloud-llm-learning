@@ -1,14 +1,9 @@
 """デモ点群の質問と期待する語句を使った簡易評価。"""
 
-import argparse
-
-import torch
-
 from config import SECTION
 from common.cloud_analysis import CloudAnalysis
-from common.cloud_cli import add_llm_option, load_llm, run_cli, save_result
+from common.cloud_cli import evaluation_options, run_cli, save_result
 from common.cloud_data import demo_points
-from common.device import get_device
 from vqa_pipeline import ask
 
 
@@ -23,12 +18,7 @@ CASES = [
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    add_llm_option(parser)
-    parser.add_argument("--device", default=get_device())
-    args = parser.parse_args()
-    device = torch.device(args.device)
-    llm = load_llm(args.llm, device)
+    device, llm = evaluation_options(__doc__)
     rows = []
     for index, question, expected in CASES:
         cloud = CloudAnalysis(demo_points(index, 42), "demo", device)

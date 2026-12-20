@@ -9,177 +9,34 @@ PointNet++ Part Segmentationの予測結果をOpen3Dで可視化する。
 """
 
 import argparse
-import sys
 from pathlib import Path
 
-import numpy as np
-import open3d as o3d
 import torch
-
-# common/ をimportできるようにする
-sys.path.append(
-    str(Path(__file__).resolve().parents[2])
-)
-
-from common.device import (
-    get_device,
-    print_device_info,
-)
-from common.run_utils import timer
-from common.train_utils import load_checkpoint
-from segmentation_metrics import calculate_instance_iou, predict_valid_parts as predict_batch
-from common.utils import (
-    print_header,
-    print_subheader,
-)
 
 from config import (
     CHECKPOINT_DIR,
     CHECKPOINT_NAME,
     CUDA_ID,
     DATASET_TYPE,
-    DROPOUT,
-    NUM_CLASSES,
-    NUM_PART_CLASSES,
+)
+from common.device import get_device
+from common.run_utils import timer
+from common.train_utils import load_trained_model
+from common.utils import (
+    print_header,
+    print_subheader,
 )
 from dataset import get_datasets
 from model import PointNet2PartSegmentation
-
-
-PART_COLORS = np.asarray(
-    [
-        [0.90, 0.10, 0.10],
-        [0.10, 0.70, 0.20],
-        [0.10, 0.30, 0.90],
-        [0.90, 0.70, 0.10],
-        [0.70, 0.20, 0.80],
-        [0.10, 0.80, 0.80],
-        [0.90, 0.40, 0.10],
-        [0.50, 0.50, 0.50],
-        [0.60, 0.20, 0.20],
-        [0.20, 0.60, 0.20],
-        [0.20, 0.20, 0.60],
-        [0.60, 0.60, 0.20],
-        [0.60, 0.20, 0.60],
-        [0.20, 0.60, 0.60],
-        [0.95, 0.55, 0.65],
-        [0.55, 0.75, 0.95],
-        [0.75, 0.95, 0.55],
-        [0.95, 0.75, 0.55],
-        [0.75, 0.55, 0.95],
-        [0.55, 0.95, 0.75],
-    ],
-    dtype=np.float64,
+from segmentation_visualization import create_colored_point_cloud, visualize_point_cloud
+from segmentation_metrics import (
+    calculate_instance_iou, predict_valid_parts as predict_batch, print_label_summary,
 )
-# PART_COLORS : (20, 3)
-
-
-def labels_to_colors(
-    labels: np.ndarray,
-) -> np.ndarray:
-    """
-    部品ラベルを表示色へ変換する。
-
-    Parameters
-    ----------
-    labels:
-        shape = (N,)
-
-    Returns
-    -------
-    np.ndarray
-        shape = (N, 3)
-    """
-    labels = np.asarray(
-        labels,
-        dtype=np.int64,
-    ).reshape(-1)
-    # labels : (N,)
-
-    color_indices = (
-        labels % len(PART_COLORS)
-    )
-    # color_indices : (N,)
-
-    colors = PART_COLORS[
-        color_indices
-    ]
-    # (N,) -> (N, 3)
-
-    return colors
-
-
-def create_colored_point_cloud(
-    points: np.ndarray,
-    labels: np.ndarray,
-) -> o3d.geometry.PointCloud:
-    """
-    ラベルごとに色分けしたOpen3D点群を作成する。
-
-    Parameters
-    ----------
-    points:
-        shape = (N, 3)
-
-    labels:
-        shape = (N,)
-    """
-    point_cloud = o3d.geometry.PointCloud()
-
-    point_cloud.points = (
-        o3d.utility.Vector3dVector(points)
-    )
-
-    colors = labels_to_colors(
-        labels
-    )
-    # labels : (N,)
-    # colors : (N, 3)
-
-    point_cloud.colors = (
-        o3d.utility.Vector3dVector(colors)
-    )
-
-    return point_cloud
 
 
 def predict_valid_parts(logits, category_index, part_label_mask):
     categories = torch.tensor([category_index], device=logits.device)
     return predict_batch(logits, categories, part_label_mask)[0]
-
-
-def print_label_summary(
-    title: str,
-    labels: torch.Tensor,
-) -> None:
-    """
-    ラベルごとの点数を表示する。
-
-    labels:
-        shape = (N,)
-    """
-    print_subheader(title)
-
-    unique_labels, counts = torch.unique(
-        labels,
-        return_counts=True,
-    )
-    # unique_labels : (U,)
-    # counts        : (U,)
-
-    total_points = labels.numel()
-
-    for label, count in zip(
-        unique_labels.tolist(),
-        counts.tolist(),
-    ):
-        ratio = count / total_points
-
-        print(
-            f"Part {label:02d}: "
-            f"{count:5d} points "
-            f"({ratio:.2%})"
-        )
 
 
 def parse_args():
@@ -214,36 +71,6 @@ def parse_args():
     )
 
     return parser.parse_args()
-
-
-def visualize_point_cloud(
-    point_cloud: o3d.geometry.PointCloud,
-    window_name: str,
-    point_size: float,
-) -> None:
-    """
-    点群を指定した点サイズで可視化する。
-    """
-    visualizer = o3d.visualization.Visualizer()
-
-    visualizer.create_window(
-        window_name=window_name,
-        width=960,
-        height=720,
-    )
-
-    visualizer.add_geometry(
-        point_cloud
-    )
-
-    render_option = (
-        visualizer.get_render_option()
-    )
-
-    render_option.point_size = point_size
-
-    visualizer.run()
-    visualizer.destroy_window()
 
 
 @timer
@@ -315,13 +142,7 @@ def main() -> None:
     print(f"Points shape  : {points.shape}")
     print(f"Labels shape  : {target_labels.shape}")
 
-    device = get_device(
-        cuda_id=CUDA_ID,
-    )
-
-    print_device_info(
-        cuda_id=CUDA_ID,
-    )
+    device = get_device(CUDA_ID, verbose=True)
 
     points_batch = points.unsqueeze(0).to(
         device
@@ -349,24 +170,7 @@ def main() -> None:
 
     print_subheader("Load Model")
 
-    model = PointNet2PartSegmentation(
-        num_categories=NUM_CLASSES,
-        num_part_classes=NUM_PART_CLASSES,
-        input_feature_dim=0,
-        dropout=DROPOUT,
-    ).to(device)
-
-    checkpoint = load_checkpoint(
-        model=model,
-        optimizer=None,
-        file_path=checkpoint_path,
-        map_location=device,
-    )
-
-    model.eval()
-
-    print(f"Checkpoint : {checkpoint_path}")
-    print(f"Epoch      : {checkpoint.get('epoch', 'N/A')}")
+    model = load_trained_model(PointNet2PartSegmentation(), checkpoint_path, device)
 
     print_subheader("Predict")
 
@@ -414,15 +218,11 @@ def main() -> None:
         f"{valid_part_indices.tolist()}"
     )
 
-    print_label_summary(
-        title="Ground Truth Summary",
-        labels=target_labels_device,
-    )
+    print_subheader("Ground Truth Summary")
+    print_label_summary(target_labels_device)
 
-    print_label_summary(
-        title="Prediction Summary",
-        labels=predictions,
-    )
+    print_subheader("Prediction Summary")
+    print_label_summary(predictions)
 
     points_numpy = points.cpu().numpy()
     # points_numpy : (N, 3)

@@ -9,14 +9,10 @@ import copy
 import numpy as np
 import open3d as o3d
 
-from config import DATA_DIR, VOXEL_SIZE
-from utils import (
-    load_point_cloud,
-    print_header,
-    print_point_cloud_info,
-    print_subheader,
-    visualize,
-)
+from config import DATA_DIR, SAMPLE_PATH, VOXEL_SIZE
+from common.point_io import load_point_cloud, print_point_cloud_info
+from common.utils import print_header, print_subheader
+from common.visualize_utils import visualize
 
 
 def draw_registration_result(
@@ -46,11 +42,10 @@ def main():
     print_header("ICP Registration")
 
     source_path = DATA_DIR / "bun045.ply"
-    target_path = DATA_DIR / "bun000.ply"
 
     print_subheader("Load Point Clouds")
-    source = load_point_cloud(str(source_path))
-    target = load_point_cloud(str(target_path))
+    source = load_point_cloud(source_path)
+    target = load_point_cloud(SAMPLE_PATH)
 
     print("Source")
     print_point_cloud_info(source)

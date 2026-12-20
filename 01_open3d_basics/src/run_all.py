@@ -4,8 +4,6 @@ run_all.py
 01_open3d_basicsのサンプルを順番に実行する
 """
 
-from utils import print_header, run_steps, timer
-
 import create_point_cloud
 import load_point_cloud
 import visualize_point_cloud
@@ -16,6 +14,9 @@ import transform_point_cloud
 import compute_bounding_box
 import nearest_neighbor
 import icp_registration
+
+from common.run_utils import run_steps, timer
+from common.utils import print_header
 
 
 @timer

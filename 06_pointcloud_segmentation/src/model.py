@@ -31,10 +31,9 @@ from config import (
     NUM_POINTS,
     SA_CONFIG,
 )
-from pointnet2_layers import (
-    PointNetFeaturePropagation,
-    PointNetSetAbstraction,
-)
+from common.pointnet2_layers import PointNetSetAbstraction
+from common.train_utils import count_parameters
+from pointnet2_layers import PointNetFeaturePropagation
 
 
 class PointNet2PartSegmentation(nn.Module):
@@ -81,6 +80,7 @@ class PointNet2PartSegmentation(nn.Module):
         sa1_config = SA_CONFIG[0]
 
         self.sa1 = PointNetSetAbstraction(
+            bias=False,
             num_centroids=sa1_config["npoint"],
             radius=sa1_config["radius"],
             num_samples=sa1_config["nsample"],
@@ -99,6 +99,7 @@ class PointNet2PartSegmentation(nn.Module):
         sa2_config = SA_CONFIG[1]
 
         self.sa2 = PointNetSetAbstraction(
+            bias=False,
             num_centroids=sa2_config["npoint"],
             radius=sa2_config["radius"],
             num_samples=sa2_config["nsample"],
@@ -115,6 +116,7 @@ class PointNet2PartSegmentation(nn.Module):
         # ----------------------------------------------------------------------
 
         self.sa3 = PointNetSetAbstraction(
+            bias=False,
             num_centroids=None,
             radius=None,
             num_samples=None,
@@ -423,19 +425,6 @@ class PointNet2PartSegmentation(nn.Module):
         # -> (B, N, NUM_PART_CLASSES)
 
         return logits
-
-
-def count_parameters(
-    model: nn.Module,
-) -> int:
-    """
-    学習対象パラメータ数を返す。
-    """
-    return sum(
-        parameter.numel()
-        for parameter in model.parameters()
-        if parameter.requires_grad
-    )
 
 
 def main():

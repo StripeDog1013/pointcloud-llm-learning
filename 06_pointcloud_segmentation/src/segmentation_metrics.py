@@ -31,6 +31,13 @@ def predict_with_confidence(logits, category_index, part_label_mask):
     return labels, confidence
 
 
+def print_label_summary(labels: torch.Tensor) -> None:
+    """部品ラベルごとの点数と割合を表示する。"""
+    unique, counts = torch.unique(labels, return_counts=True)
+    for label, count in zip(unique.tolist(), counts.tolist()):
+        print(f"Part {label:02d}: {count:5d} points ({count / labels.numel():.2%})")
+
+
 def calculate_segmentation_accuracy(predictions, labels):
     return (predictions == labels).sum().item(), labels.numel()
 

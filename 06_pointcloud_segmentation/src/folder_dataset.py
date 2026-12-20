@@ -13,19 +13,13 @@ from torch.utils.data import (
 
 from dataset_utils import (
     load_local_segmentation_sample,
-    normalize_points_numpy,
     sample_points_and_labels_numpy,
 )
 
-SUPPORTED_LOCAL_EXTENSIONS = {
-    ".npz",
-    ".txt",
-    ".csv",
-    ".ply",
-    ".pcd",
-    ".las",
-    ".laz",
-}
+from common.point_io import SUPPORTED_POINT_CLOUD_EXTENSIONS
+from common.point_utils import normalize_points_numpy
+
+SUPPORTED_LOCAL_EXTENSIONS = {".npz", ".txt", ".csv", *SUPPORTED_POINT_CLOUD_EXTENSIONS}
 
 
 class LocalPartSegmentationDataset(Dataset):

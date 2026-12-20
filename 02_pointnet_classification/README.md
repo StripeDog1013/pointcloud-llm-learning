@@ -21,6 +21,8 @@ Open3Dを表示できる環境では、`pixi run python visualize_samples.py` �
 
 ## データセットと保存先
 
+02〜05のデータの準備は [common/classification_data.py](../common/classification_data.py)、学習と評価は [common/classification.py](../common/classification.py) にまとめています。この章では `model.py` の `regularization()` で変換行列の正則化項を加えます。
+
 `src/config.py` の `DATASET_TYPE` で学習と評価の対象を選びます。以下のパスはこの章のディレクトリが基準です。
 
 | 設定 | データ | 保存する重み |

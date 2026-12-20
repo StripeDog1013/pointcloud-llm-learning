@@ -1,29 +1,14 @@
-"""
-config.py
+"""Open3Dサンプルの入出力先と処理パラメータ。"""
 
-プロジェクト共通設定
-"""
-
+import sys
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+SECTION = Path(__file__).resolve().parents[1]
+sys.path.append(str(SECTION.parent))
 
-# ------------------------------------------------------------------------------
-# GPU設定
-# ------------------------------------------------------------------------------
-
-# 使用する論理CUDAデバイスID
-CUDA_ID = 0
-
-# CUDA_VISIBLE_DEVICESで指定する物理GPU ID
-PHYSICAL_CUDA_ID = 0
-
-# Trueの場合、CUDA_VISIBLE_DEVICESを設定してGPUを固定する
-USE_CUDA_VISIBLE_DEVICES = True
-
-# ------------------------------------------------------------------------------
-# Point Cloud設定
-# ------------------------------------------------------------------------------
+DATA_DIR = SECTION / "data"
+OUTPUT_DIR = SECTION / "outputs"
+SAMPLE_PATH = DATA_DIR / "bun000.ply"
 
 # Voxel Down Samplingサイズ
 VOXEL_SIZE = 0.005

@@ -1,8 +1,8 @@
 import torch
 
-from device import get_device, print_device_info
 from config import CUDA_ID
-from utils import print_header, print_subheader
+from common.device import get_device, print_device_info
+from common.utils import print_header, print_subheader
 
 
 def main():

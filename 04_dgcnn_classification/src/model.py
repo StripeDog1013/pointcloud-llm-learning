@@ -16,6 +16,7 @@ from config import (
     NUM_CLASSES,
 )
 from dgcnn_layers import EdgeConvBlock
+from common.train_utils import count_parameters
 
 
 class DGCNNClassifier(nn.Module):
@@ -152,19 +153,6 @@ class DGCNNClassifier(nn.Module):
         logits = self.classifier(x)
 
         return logits
-
-
-def count_parameters(
-    model: nn.Module,
-) -> int:
-    """
-    学習対象パラメータ数を返す。
-    """
-    return sum(
-        p.numel()
-        for p in model.parameters()
-        if p.requires_grad
-    )
 
 
 def main():

@@ -2,9 +2,9 @@ import torch
 import transformers
 from transformers import AutoTokenizer, AutoModel
 
-from device import get_device
 from config import CUDA_ID
-from utils import print_header, print_subheader
+from common.device import get_device
+from common.utils import print_header, print_subheader
 
 
 MODEL_NAME = "distilbert-base-uncased"

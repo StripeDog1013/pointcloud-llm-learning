@@ -1,0 +1,18 @@
+"""複数の章で使う初期値。章固有の値は各 src/config.py で指定する。"""
+
+CUDA_ID = 0  # 論理CUDAデバイスID
+RANDOM_SEED = 42
+NUM_POINTS = 1024
+BATCH_SIZE = 32
+NUM_WORKERS = 4
+LEARNING_RATE = 1e-3
+WEIGHT_DECAY = 1e-4
+
+# PointNet++の2段のSet Abstraction（分類・部品分割・特徴抽出）
+SA1_NUM_POINTS = 512
+SA1_RADIUS = 0.20
+SA1_NUM_SAMPLES = 32
+SA2_NUM_POINTS = 128
+SA2_RADIUS = 0.40
+SA2_NUM_SAMPLES = 64
+EMBEDDING_DIM = 1024

@@ -5,14 +5,9 @@ visualize_point_cloud.py
 """
 
 from config import DATA_DIR
-
-from utils import (
-    load_point_cloud,
-    print_header,
-    print_subheader,
-    print_point_cloud_info,
-    visualize,
-)
+from common.point_io import load_point_cloud, print_point_cloud_info
+from common.utils import print_header, print_subheader
+from common.visualize_utils import visualize
 
 
 POINT_CLOUD_FILES = [
@@ -33,7 +28,7 @@ def main():
 
         file_path = DATA_DIR / file_name
 
-        point_cloud = load_point_cloud(str(file_path))
+        point_cloud = load_point_cloud(file_path)
 
         print_point_cloud_info(point_cloud)
 

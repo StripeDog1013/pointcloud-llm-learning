@@ -62,6 +62,7 @@ PointNet++では、
 │   ├── inference.py
 │   ├── visualize_samples.py
 │   ├── visualize_prediction.py
+│   ├── segmentation_visualization.py
 │   ├── segmentation_metrics.py
 │   └── test_segmentation.py
 │
@@ -69,6 +70,8 @@ PointNet++では、
 ```
 
 ---
+
+[common/pointnet2_layers.py](../common/pointnet2_layers.py) のSet Abstractionで特徴を抽出し、この章の `src/pointnet2_layers.py` のFeature Propagationで各点に特徴を戻します。正解と予測の配色は `src/segmentation_visualization.py` で指定します。
 
 # 使用データセット
 

@@ -1,11 +1,12 @@
-from utils import print_header, run_steps, timer
-
 import check_python
 import check_torch
 import check_open3d
 import check_torch_geometric
 import check_transformers
 import check_trimesh
+
+from common.run_utils import run_steps, timer
+from common.utils import print_header
 
 
 @timer

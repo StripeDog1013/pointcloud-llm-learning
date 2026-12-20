@@ -88,9 +88,6 @@ Classification
 ├── src/
 │   ├── config.py
 │   ├── dataset.py
-│   ├── dataset_utils.py
-│   ├── modelnet_dataset.py
-│   ├── folder_dataset.py
 │   ├── model_utils.py
 │   ├── dgcnn_layers.py
 │   ├── model.py
@@ -106,22 +103,7 @@ Classification
 
 # 共通ライブラリ
 
-本セクションから、複数のセクションで利用する処理をレポジトリ直下の `common` フォルダへ集約しています。
-
-```text
-common/
-├── device.py
-├── utils.py
-├── path_utils.py
-├── log_utils.py
-├── train_utils.py
-├── point_io.py
-├── point_utils.py
-├── visualize_utils.py
-└── run_utils.py
-```
-
-これにより、以降のPoint TransformerやSegmentationなどのセクションでも共通コードを再利用できます。
+02〜05は [データの読み込み](../common/classification_data.py) と [学習・評価](../common/classification.py) を共有します。この章の `model_utils.py` はDGCNNの近傍探索とエッジ特徴を扱います。
 
 ---
 

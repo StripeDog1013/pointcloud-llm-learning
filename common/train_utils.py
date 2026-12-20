@@ -5,26 +5,17 @@ train_utils.py
 """
 
 from pathlib import Path
-import random
+from typing import TypeVar
 
-import numpy as np
 import torch
 
+from common.device import seed_everything as seed_everything  # 従来のimport先も維持する
 from common.path_utils import ensure_parent_directory
 
 
-def seed_everything(seed: int) -> None:
-    """
-    乱数シードを固定する。
-    """
-    random.seed(seed)
-    np.random.seed(seed)
-
-    torch.manual_seed(seed)
-
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed(seed)
-        torch.cuda.manual_seed_all(seed)
+def count_parameters(model: torch.nn.Module) -> int:
+    """学習対象のパラメータ数を返す。"""
+    return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
 
 def calculate_accuracy(
@@ -110,3 +101,22 @@ def load_checkpoint(
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
 
     return checkpoint
+
+
+_Model = TypeVar("_Model", bound=torch.nn.Module)
+
+
+def load_trained_model(
+    model: _Model,
+    file_path: str | Path,
+    device: str | torch.device,
+    *,
+    verbose: bool = True,
+) -> _Model:
+    """評価・推論用に重みを復元する。Optimizerの状態はGPUに転送しない。"""
+    checkpoint = load_checkpoint(model, None, file_path)
+    if verbose:
+        print(f"Checkpoint : {file_path}")
+        print(f"Epoch      : {checkpoint.get('epoch', 'N/A')}")
+        print(f"Loss       : {checkpoint.get('loss', float('nan')):.4f}")
+    return model.to(device).eval()

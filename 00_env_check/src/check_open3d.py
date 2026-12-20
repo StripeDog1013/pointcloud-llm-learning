@@ -1,12 +1,10 @@
-from pathlib import Path
-
 import numpy as np
 import open3d as o3d
 
-from utils import print_header, print_subheader
+from config import OUTPUT_DIR
+from common.utils import print_header, print_subheader
 
 
-OUTPUT_DIR = Path(__file__).resolve().parents[1] / "outputs"
 OUTPUT_PATH = OUTPUT_DIR / "sample_point_cloud.ply"
 
 

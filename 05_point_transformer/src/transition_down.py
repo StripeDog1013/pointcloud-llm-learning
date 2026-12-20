@@ -7,11 +7,8 @@ Point TransformerのTransition Down Layer
 import torch
 import torch.nn as nn
 
-from model_utils import (
-    farthest_point_sample,
-    index_points,
-    knn_query,
-)
+from model_utils import knn_query
+from common.point_utils import farthest_point_sample, index_points
 
 
 class TransitionDown(nn.Module):

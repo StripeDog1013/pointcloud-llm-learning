@@ -1,18 +1,10 @@
-"""
-config.py
+"""環境チェックの設定。"""
 
-プロジェクト共通設定
-"""
+import sys
+from pathlib import Path
 
-# ------------------------------------------------------------------------------
-# GPU設定
-# ------------------------------------------------------------------------------
+SECTION = Path(__file__).resolve().parents[1]
+sys.path.append(str(SECTION.parent))
+from common.defaults import CUDA_ID
 
-# 使用する論理CUDAデバイスID
-CUDA_ID = 0
-
-# CUDA_VISIBLE_DEVICESで指定する物理GPU ID
-PHYSICAL_CUDA_ID = 0
-
-# Trueの場合、CUDA_VISIBLE_DEVICESを設定してGPUを固定する
-USE_CUDA_VISIBLE_DEVICES = True
+OUTPUT_DIR = SECTION / "outputs"

@@ -5,87 +5,17 @@ FAISSによる類似検索結果をOpen3Dで可視化する。
 """
 
 import numpy as np
-import torch
 
+import config
 from config import TOP_K
+from common.modelnet import combined_modelnet, modelnet_names
+from common.visualize_utils import visualize_search_results
 from embedding_utils import validate_data
-from dataset import (
-    get_all_dataset,
-    get_class_names,
-)
 from search import (
     load_embedding_data,
     load_faiss_index,
     search,
 )
-
-
-POINT_CLOUD_SPACING = 3.0
-
-QUERY_COLOR = [1.0, 0.3, 0.3]
-RESULT_COLOR = [0.3, 0.7, 1.0]
-
-
-def tensor_to_numpy(
-    points: torch.Tensor,
-) -> np.ndarray:
-    """
-    点群TensorをNumPy配列へ変換する。
-
-    Parameters
-    ----------
-    points:
-        shape = (num_points, 3)
-
-    Returns
-    -------
-    np.ndarray
-        shape = (num_points, 3)
-    """
-    points = (
-        points
-        .detach()
-        .cpu()
-        .numpy()
-        .astype(np.float64)
-    )
-    # (num_points, 3)
-
-    return points
-
-
-def create_open3d_point_cloud(
-    points: torch.Tensor,
-    color: list[float],
-    offset_x: float = 0.0,
-):
-    """
-    Open3D用の点群を作成する。
-
-    Open3Dは、この関数が呼ばれたときだけ読み込む。
-    """
-    import open3d as o3d
-
-    points_np = tensor_to_numpy(
-        points
-    )
-    # (num_points, 3)
-
-    points_np[:, 0] += offset_x
-
-    point_cloud = o3d.geometry.PointCloud()
-
-    point_cloud.points = (
-        o3d.utility.Vector3dVector(
-            points_np
-        )
-    )
-
-    point_cloud.paint_uniform_color(
-        color
-    )
-
-    return point_cloud
 
 
 def remove_query_from_results(
@@ -213,94 +143,15 @@ def visualize_results(
     """
     クエリ点群と検索結果を横並びで表示する。
     """
-    try:
-        import open3d as o3d
-    except ImportError as error:
-        raise ImportError(
-            "Open3Dを読み込めませんでした。"
-            "\nOpen3Dのインストール環境を確認してください。"
-        ) from error
+    query_points, query_label = dataset[int(indices[query_position])]
+    print(f"\n[赤] Query: {class_names[int(query_label)]}")
+    results = []
+    for rank, (distance, neighbor) in enumerate(zip(distances, neighbors), start=1):
+        points, label = dataset[int(indices[neighbor])]
+        results.append(points)
+        print(f"[青] Rank {rank}: {class_names[int(label)]} (score={distance:.6f})")
 
-    geometries = []
-
-    query_dataset_index = int(
-        indices[query_position]
-    )
-
-    query_points, query_label = dataset[
-        query_dataset_index
-    ]
-    # query_points: (num_points, 3)
-
-    query_geometry = (
-        create_open3d_point_cloud(
-            points=query_points,
-            color=QUERY_COLOR,
-            offset_x=0.0,
-        )
-    )
-
-    geometries.append(
-        query_geometry
-    )
-
-    print()
-    print(
-        "[赤] Query: "
-        f"{class_names[int(query_label)]}"
-    )
-
-    for rank, (
-        distance,
-        neighbor,
-    ) in enumerate(
-        zip(
-            distances,
-            neighbors,
-        ),
-        start=1,
-    ):
-        neighbor = int(neighbor)
-
-        dataset_index = int(
-            indices[neighbor]
-        )
-
-        points, label = dataset[
-            dataset_index
-        ]
-        # points: (num_points, 3)
-
-        offset_x = (
-            rank * POINT_CLOUD_SPACING
-        )
-
-        geometry = (
-            create_open3d_point_cloud(
-                points=points,
-                color=RESULT_COLOR,
-                offset_x=offset_x,
-            )
-        )
-
-        geometries.append(
-            geometry
-        )
-
-        print(
-            f"[青] Rank {rank}: "
-            f"{class_names[int(label)]} "
-            f"(score={distance:.6f})"
-        )
-
-    o3d.visualization.draw_geometries(
-        geometries,
-        window_name=(
-            "Point Cloud Similarity Search"
-        ),
-        width=1400,
-        height=800,
-    )
+    visualize_search_results(query_points, results, "Point Cloud Similarity Search")
 
 
 def main() -> None:
@@ -313,10 +164,10 @@ def main() -> None:
 
     faiss_index = load_faiss_index()
 
-    class_names = get_class_names()
+    class_names = modelnet_names(config.DATASET_TYPE)
     if not np.array_equal(np.unique(labels), np.arange(len(class_names))):
         raise ValueError("labels.npyとDATASET_TYPEのクラス数が一致しません。")
-    dataset = get_all_dataset()
+    dataset = combined_modelnet(config)
 
     validate_data(
         embeddings=embeddings,

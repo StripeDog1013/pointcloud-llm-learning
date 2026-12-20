@@ -4,24 +4,18 @@ load_point_cloud.py
 点群ファイルの読み込み
 """
 
-from config import DATA_DIR
-
-from utils import (
-    load_point_cloud,
-    print_header,
-    print_point_cloud_info,
-    visualize,
-)
+from config import SAMPLE_PATH
+from common.point_io import load_point_cloud, print_point_cloud_info
+from common.utils import print_header
+from common.visualize_utils import visualize
 
 
 def main():
     print_header("Load Point Cloud")
 
-    file_path = DATA_DIR / "bun000.ply"
+    print(f"Loading : {SAMPLE_PATH}")
 
-    print(f"Loading : {file_path}")
-
-    point_cloud = load_point_cloud(str(file_path))
+    point_cloud = load_point_cloud(SAMPLE_PATH)
 
     print_point_cloud_info(point_cloud)
 

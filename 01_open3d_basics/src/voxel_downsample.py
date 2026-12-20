@@ -4,29 +4,19 @@ voxel_downsample.py
 Voxel Down Samplingで点群を間引く
 """
 
-
-from config import DATA_DIR, VOXEL_SIZE
-from utils import (
-    create_output_dir,
-    load_point_cloud,
-    print_header,
-    print_point_cloud_info,
-    print_subheader,
-    save_point_cloud,
-    visualize,
-)
+from config import OUTPUT_DIR, SAMPLE_PATH, VOXEL_SIZE
+from common.point_io import load_point_cloud, print_point_cloud_info, save_point_cloud
+from common.utils import print_header, print_subheader
+from common.visualize_utils import visualize
 
 
 def main():
     print_header("Voxel Down Sampling")
 
-    input_path = DATA_DIR / "bun000.ply"
-
-    output_dir = create_output_dir()
-    output_path = output_dir / "bun000_downsampled.ply"
+    output_path = OUTPUT_DIR / "bun000_downsampled.ply"
 
     print_subheader("Load Point Cloud")
-    point_cloud = load_point_cloud(str(input_path))
+    point_cloud = load_point_cloud(SAMPLE_PATH)
     print_point_cloud_info(point_cloud)
 
     print_subheader("Down Sample")
@@ -37,7 +27,7 @@ def main():
     print_point_cloud_info(downsampled)
 
     print_subheader("Save Point Cloud")
-    save_point_cloud(downsampled, str(output_path))
+    save_point_cloud(downsampled, output_path)
     print(f"Saved : {output_path}")
 
     visualize(

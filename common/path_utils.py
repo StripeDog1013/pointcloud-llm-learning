@@ -39,3 +39,8 @@ def resolve_from_project_root(*paths: str) -> Path:
     プロジェクトルート基準でパスを解決する。
     """
     return get_project_root().joinpath(*paths)
+
+
+def checkpoint_name(model_name: str, dataset_type: str) -> str:
+    suffix = dataset_type.removeprefix("modelnet")
+    return f"{model_name}_best_{suffix}.pth"

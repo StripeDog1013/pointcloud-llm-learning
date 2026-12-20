@@ -67,12 +67,6 @@ LLM
 │
 ├── src/
 │   ├── config.py
-│   ├── dataset.py
-│   ├── model.py
-│   ├── model_utils.py
-│   ├── pointnet2_layers.py
-│   ├── embedding_model.py
-│   │
 │   ├── retriever.py
 │   ├── knowledge_base.py
 │   ├── prompt_builder.py
@@ -84,6 +78,8 @@ LLM
 │
 └── README.md
 ```
+
+07・08は [common/modelnet.py](../common/modelnet.py) で学習用とテスト用の点群を順に連結します。特徴抽出には03と同じ [PointNet++](../common/pointnet2.py) を使い、重みと索引のパスを [common/embedding_paths.py](../common/embedding_paths.py) で決めます。
 
 ---
 
@@ -134,7 +130,7 @@ Class
 
 となります。
 
-本セクションでは `forward_features()` を追加し、分類層へ入る前の特徴量を取得します。
+本セクションでは `forward_features()` を呼び出し、分類層へ入る前の特徴量を取得します。
 
 ```text
 Point Cloud
@@ -150,7 +146,7 @@ PointNet++
 
 ## Embedding Model
 
-`embedding_model.py` では、PointNet++をEmbedding抽出器としてラップします。
+[common/embedding_model.py](../common/embedding_model.py) では、PointNet++をEmbedding抽出器としてラップします。
 
 入力
 

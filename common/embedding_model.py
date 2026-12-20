@@ -9,6 +9,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from common.pointnet2 import load_pointnet2
+
 
 class PointCloudEmbeddingModel(nn.Module):
     """
@@ -112,19 +114,17 @@ def freeze_backbone(
     今回は学習済みPointNet++からEmbeddingを抽出するため、
     通常は凍結した状態で使用する。
     """
-    for parameter in (
-        model.backbone.parameters()
-    ):
-        parameter.requires_grad = False
+    model.backbone.requires_grad_(False)
 
 
-def unfreeze_backbone(
-    model: PointCloudEmbeddingModel,
-) -> None:
-    """
-    バックボーンのパラメータを学習可能にする。
-    """
-    for parameter in (
-        model.backbone.parameters()
-    ):
-        parameter.requires_grad = True
+def unfreeze_backbone(model: PointCloudEmbeddingModel) -> None:
+    """バックボーンのパラメータを学習可能にする。"""
+    model.backbone.requires_grad_(True)
+
+
+def load_embedding_model(config, device: torch.device) -> PointCloudEmbeddingModel:
+    """07の索引作成と08の検索で同じ特徴抽出器を使う。"""
+    backbone = load_pointnet2(config.CHECKPOINT_PATH, config.NUM_CLASSES, device)
+    model = create_embedding_model(backbone, normalize=config.NORMALIZE_EMBEDDING)
+    freeze_backbone(model)
+    return model.eval()

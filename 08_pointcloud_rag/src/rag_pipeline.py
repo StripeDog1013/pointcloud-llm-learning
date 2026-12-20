@@ -16,9 +16,8 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-from embedding_model import (
-    PointCloudEmbeddingModel,
-)
+from config import RAG_TOP_K
+from common.embedding_model import PointCloudEmbeddingModel
 from knowledge_base import (
     KnowledgeBase,
 )
@@ -31,10 +30,6 @@ from prompt_builder import (
 from retriever import (
     PointCloudRetriever,
     RetrievalResult,
-)
-
-from config import (
-    RAG_TOP_K,
 )
 
 

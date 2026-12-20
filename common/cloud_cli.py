@@ -8,11 +8,12 @@ from pathlib import Path
 import torch
 
 from common.cloud_analysis import CloudAnalysis
-from common.cloud_data import DATASETS, RAG, demo_points, read_xyz, test_points
-from common.device import get_device
+from common.cloud_data import DATASETS, demo_points, read_xyz, test_points
+from common.device import get_device, seed_everything
 from common.path_utils import ensure_parent_directory
-from common.train_utils import seed_everything
 
+# 章名が数字で始まるため、08のLLMはimport_moduleで読み込む。
+RAG = "08_pointcloud_rag.src"
 DEFAULT_LLM = import_module(f"{RAG}.config").LLM_MODEL_NAME
 
 
@@ -34,6 +35,16 @@ def load_llm(name: str | None, device: torch.device):
     if name:
         return import_module(f"{RAG}.llm").LocalLLM(name, device)
     return None
+
+
+def evaluation_options(description: str):
+    """09・10のデモ評価で使うデバイスと任意のLLMを準備する。"""
+    parser = argparse.ArgumentParser(description=description)
+    add_llm_option(parser)
+    parser.add_argument("--device", default=get_device())
+    args = parser.parse_args()
+    device = torch.device(args.device)
+    return device, load_llm(args.llm, device)
 
 
 def cloud_parser(description: str, output: Path, *, agent: bool = False) -> argparse.ArgumentParser:
@@ -86,10 +97,9 @@ def finish(args: argparse.Namespace, cloud: CloudAnalysis, result: dict) -> None
         "dataset": args.dataset, **source, "seed": args.seed, "llm": args.llm, **result,
     })
     if args.visualize:
-        import open3d as o3d
-        from common.visualize_utils import visualize
+        from common.visualize_utils import points_to_point_cloud, visualize
 
-        points = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(cloud.xyz))
+        points = points_to_point_cloud(cloud.xyz)
         points.paint_uniform_color([0.2, 0.45, 0.8])
         box = points.get_axis_aligned_bounding_box()
         box.color = (0.9, 0.3, 0.1)

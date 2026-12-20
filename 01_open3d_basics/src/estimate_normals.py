@@ -4,31 +4,21 @@ estimate_normals.py
 点群の法線ベクトルを推定する
 """
 
-
 import open3d as o3d
 
-from config import DATA_DIR, MAX_NN, NORMAL_RADIUS
-from utils import (
-    create_output_dir,
-    load_point_cloud,
-    print_header,
-    print_point_cloud_info,
-    print_subheader,
-    save_point_cloud,
-    visualize,
-)
+from config import MAX_NN, NORMAL_RADIUS, OUTPUT_DIR, SAMPLE_PATH
+from common.point_io import load_point_cloud, print_point_cloud_info, save_point_cloud
+from common.utils import print_header, print_subheader
+from common.visualize_utils import visualize
 
 
 def main():
     print_header("Estimate Normals")
 
-    input_path = DATA_DIR / "bun000.ply"
-
-    output_dir = create_output_dir()
-    output_path = output_dir / "bun000_with_normals.ply"
+    output_path = OUTPUT_DIR / "bun000_with_normals.ply"
 
     print_subheader("Load Point Cloud")
-    point_cloud = load_point_cloud(str(input_path))
+    point_cloud = load_point_cloud(SAMPLE_PATH)
     print_point_cloud_info(point_cloud)
 
     print_subheader("Estimate Normals")
@@ -46,7 +36,7 @@ def main():
     print_point_cloud_info(point_cloud)
 
     print_subheader("Save Point Cloud")
-    save_point_cloud(point_cloud, str(output_path))
+    save_point_cloud(point_cloud, output_path)
     print(f"Saved : {output_path}")
 
     visualize(

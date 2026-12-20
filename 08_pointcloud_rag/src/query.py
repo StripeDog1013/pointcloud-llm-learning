@@ -3,43 +3,26 @@
 import torch
 from torch.utils.data import ConcatDataset
 
-from config import (
-    CHECKPOINT_PATH, CUDA_ID, DATASET_TYPE, NORMALIZE_EMBEDDING,
-    NUM_CLASSES, RAG_TOP_K, TRAIN_DIR,
-)
+import config
+from config import DATASET_TYPE, NUM_CLASSES, RAG_TOP_K
 from common.device import get_torch_device
-from common.train_utils import extract_state_dict, load_checkpoint, remove_module_prefix
-from dataset import get_all_dataset, get_class_names
-from embedding_model import create_embedding_model, freeze_backbone
+from common.embedding_model import load_embedding_model
+from common.modelnet import combined_modelnet, modelnet_names
 from knowledge_base import KnowledgeBase
 from llm import LocalLLM
-from model import PointNet2Classifier
 from rag_pipeline import PointCloudRAGPipeline, print_rag_result
 from retriever import PointCloudRetriever
 
 
-def get_device() -> torch.device:
-    return get_torch_device(CUDA_ID)
-
-
 def create_dataset() -> ConcatDataset:
-    if not (TRAIN_DIR / "processed/test.pt").is_file():
-        raise FileNotFoundError(f"02で{DATASET_TYPE}を準備してください。{TRAIN_DIR}")
-    return get_all_dataset()
-
-
-def load_backbone(device: torch.device) -> PointNet2Classifier:
-    model = PointNet2Classifier(num_classes=NUM_CLASSES)
-    load_checkpoint(model, None, CHECKPOINT_PATH)
-    return model.to(device).eval()
+    if not (config.TEST_DIR / "processed/test.pt").is_file():
+        raise FileNotFoundError(f"02で{DATASET_TYPE}を準備してください。{config.TEST_DIR}")
+    return combined_modelnet(config)
 
 
 def create_pipeline(device: torch.device) -> PointCloudRAGPipeline:
     """CLIとOpen3D表示で同じ分類器、検索器、知識ベースを使う。"""
-    embedding_model = create_embedding_model(
-        backbone=load_backbone(device), normalize=NORMALIZE_EMBEDDING
-    )
-    freeze_backbone(embedding_model)
+    embedding_model = load_embedding_model(config, device)
     retriever = PointCloudRetriever()
     if set(retriever.labels.tolist()) != set(range(NUM_CLASSES)):
         raise ValueError("07のラベルと08のDATASET_TYPEが一致しません。")
@@ -53,11 +36,11 @@ def create_pipeline(device: torch.device) -> PointCloudRAGPipeline:
 
 
 def run_queries(visualize=None) -> None:
-    device = get_device()
+    device = get_torch_device(config.CUDA_ID)
     print(f"Point Cloud RAG  {device}")
-    print(f"{DATASET_TYPE}  {TRAIN_DIR}")
+    print(f"{DATASET_TYPE}  {config.TRAIN_DIR}")
     dataset = create_dataset()
-    names = get_class_names()
+    names = modelnet_names(DATASET_TYPE)
     print(f"Dataset size    : {len(dataset)}")
     pipeline = create_pipeline(device)
     if pipeline.retriever.dataset_indices.max() >= len(dataset):

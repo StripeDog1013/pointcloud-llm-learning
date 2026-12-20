@@ -12,10 +12,8 @@ from torch.utils.data import (
 )
 from torch_geometric.datasets import ShapeNet
 
-from dataset_utils import (
-    normalize_points_tensor,
-    sample_points_and_labels_tensor,
-)
+from dataset_utils import sample_points_and_labels_tensor
+from common.point_utils import normalize_points_tensor
 
 
 class ShapeNetPartDataset(Dataset):

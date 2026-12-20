@@ -49,6 +49,22 @@ pixi run jupyter lab
 
 VS Code では `Python: Select Interpreter` から `.pixi/envs/default/bin/python`（Windows の場合は `.pixi/envs/default/python.exe`）を選択し、スクリプトのあるディレクトリで実行してください。
 
+## 章をまたぐ共通処理
+
+各章の `src/config.py` でデータセットや学習条件を選び、スクリプトから [common/](common/) の実装を呼び出します。章ごとに値を変える場合は、その章の `config.py` で共通の初期値を読み込んだ後に上書きします。
+
+| 目的 | 実装 |
+| --- | --- |
+| GPU番号、学習条件、PointNet++のサンプリング設定を変える | [defaults.py](common/defaults.py) |
+| CUDA・MPS・CPUの選択と乱数の固定 | [device.py](common/device.py) |
+| 点群の入出力、正規化、最遠点サンプリング、表示 | [point_io.py](common/point_io.py)、[point_utils.py](common/point_utils.py)、[visualize_utils.py](common/visualize_utils.py) |
+| ModelNetのクラス順、データの分割、自前データの読み込み | [modelnet.py](common/modelnet.py)、[classification_data.py](common/classification_data.py) |
+| 02〜05の学習と評価、推論、コマンドの実行手順 | [classification.py](common/classification.py)、[classification_cli.py](common/classification_cli.py) |
+| PointNet++の分類器と部品分割でも使うSet Abstraction | [pointnet2.py](common/pointnet2.py)、[pointnet2_layers.py](common/pointnet2_layers.py) |
+| 03の重みと07の索引の保存先、07・08の特徴抽出 | [embedding_paths.py](common/embedding_paths.py)、[embedding_model.py](common/embedding_model.py) |
+
+デバイス情報だけを確認する場合は、ルートで `pixi run python -m common.device` を実行します。
+
 ## 点群処理から検索まで（00〜08）
 
 00で環境を確認し、[01](01_open3d_basics/README.md) で点群の入出力と可視化を試します。分類の [02](02_pointnet_classification/README.md)〜[05](05_point_transformer/README.md) はデータセットと評価方法を共有しています。[06](06_pointcloud_segmentation/README.md) では各点の部品を予測します。
@@ -59,7 +75,7 @@ VS Code では `Python: Select Interpreter` から `.pixi/envs/default/bin/pytho
 2. 03で `train.py` を実行します。ModelNetの保存先は全章で `02_pointnet_classification/data/` 配下を共有します。
 3. 07で `build_embeddings.py`、`build_faiss_index.py` の順に実行してから、08で `query.py` を実行します。データセットや重みを変えたときは07の両ファイルを再実行してください。
 
-分類、部品分割、検索、RAGの回帰テストはリポジトリのルートで実行できます。学習済みの重みやデータのダウンロードは不要です。
+デバイス選択、分類、部品分割、検索、RAGの回帰テストはリポジトリのルートで実行できます。学習済みの重みやデータのダウンロードは不要です。
 
 ```bash
 pixi run test-point-basics

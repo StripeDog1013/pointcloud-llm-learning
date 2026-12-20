@@ -2,7 +2,8 @@ import torch
 import torch_geometric
 from torch_geometric.data import Data
 
-from utils import print_header, print_subheader
+import config  # src から common を読み込む
+from common.utils import print_header, print_subheader
 
 
 def main():

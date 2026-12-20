@@ -82,14 +82,7 @@ Classification
 ├── outputs/
 ├── src/
 │   ├── config.py
-│   ├── device.py
-│   ├── utils.py
 │   ├── dataset.py
-│   ├── dataset_utils.py
-│   ├── modelnet_dataset.py
-│   ├── folder_dataset.py
-│   ├── model_utils.py
-│   ├── pointnet2_layers.py
 │   ├── model.py
 │   ├── train.py
 │   ├── evaluate.py
@@ -120,9 +113,9 @@ PyTorch Geometricを利用してModelNetを自動ダウンロード・前処理�
 
 # 各プログラム
 
-## model_utils.py
+## 点群操作
 
-PointNet++の基礎となる点群操作を実装します。
+点間距離と最遠点サンプリングは [common/point_utils.py](../common/point_utils.py)、Ball QueryとGroupingは [common/pointnet2_layers.py](../common/pointnet2_layers.py) にあります。
 
 学習内容
 
@@ -134,9 +127,9 @@ PointNet++の基礎となる点群操作を実装します。
 
 ---
 
-## pointnet2_layers.py
+## Set Abstraction
 
-PointNet++のSet Abstraction Layerを実装します。
+[common/pointnet2_layers.py](../common/pointnet2_layers.py) の `PointNetSetAbstraction` は06の部品分割でも使います。
 
 学習内容
 
@@ -148,7 +141,7 @@ PointNet++のSet Abstraction Layerを実装します。
 
 ## model.py
 
-PointNet++分類モデル本体です。
+`src/model.py` で入力と出力の形状を確認します。分類器の本体は [common/pointnet2.py](../common/pointnet2.py) にあり、07以降では同じモデルの `forward_features()` から特徴を取り出します。代表点数や探索半径は [common/defaults.py](../common/defaults.py) で設定します。
 
 構成
 

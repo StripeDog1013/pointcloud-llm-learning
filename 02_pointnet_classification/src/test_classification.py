@@ -10,10 +10,11 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from dataset import get_class_names
+from model import regularization
 from common.classification import (
-    checkpoint_for_read, checkpoint_name, evaluate_classifier, inference_args,
+    checkpoint_for_read, checkpoint_name, evaluate_classifier, inference_args, train_one_epoch,
 )
-from common.classification_data import PointCloudFolderDataset
+from common.classification_data import ClassificationData, PointCloudFolderDataset
 from common.point_io import load_off_points
 from common.train_utils import load_checkpoint
 
@@ -56,6 +57,52 @@ class ClassificationTests(unittest.TestCase):
                 args = inference_args(config)
             self.assertEqual(Path(args.input), sample)
             self.assertEqual(Path(args.checkpoint), root / config.CHECKPOINT_NAME)
+
+    def test_folder_sampler_applies_to_both_splits(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for split in ("train", "test"):
+                path = root / split / "chair" / "sample.off"
+                path.parent.mkdir(parents=True)
+                path.write_text("OFF\n3 0 0\n0 0 0\n1 0 0\n0 1 0\n")
+            config = SimpleNamespace(
+                DATASET_TYPE="folder", TRAIN_DIR=root / "train", TEST_DIR=root / "test",
+                NUM_POINTS=2, BATCH_SIZE=2, NUM_WORKERS=0,
+            )
+            data = ClassificationData(config, sample_points=lambda points, n: points[:n])
+            train, test, _, _ = data.get_dataloaders()
+            for loader in (train, test):
+                xyz, labels = next(iter(loader))
+                torch.testing.assert_close(xyz, torch.tensor([[[-1., 0., 0.], [1., 0., 0.]]]))
+                self.assertEqual(labels.tolist(), [0])
+
+    def test_pointnet_regularization_in_training_and_evaluation(self):
+        class ToyPointNet(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.transform = torch.nn.Parameter(2 * torch.eye(2))
+
+            def forward(self, x):
+                return x, None, self.transform.expand(len(x), -1, -1)
+
+        model = ToyPointNet()
+        x = torch.tensor([[2., 1.], [1., 2.]])
+        labels = torch.tensor([0, 1])
+        loader = [(x, labels)]
+        criterion = torch.nn.CrossEntropyLoss()
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        expected = criterion(x, labels).item() + regularization(model(x)).item()
+        loss, accuracy = evaluate_classifier(model, loader, criterion, "cpu", regularization)
+        self.assertAlmostEqual(loss, expected)
+        self.assertEqual(accuracy, 1)
+        self.assertFalse(model.training)
+        loss, accuracy = train_one_epoch(
+            1, model, loader, criterion, optimizer, "cpu", epochs=1, regularization=regularization,
+        )
+        self.assertTrue(model.training)
+        self.assertAlmostEqual(loss, expected)
+        self.assertEqual(accuracy, 1)
+        self.assertLess(model.transform[0, 0].item(), 2)
 
     def test_off_header_and_truncation(self):
         with TemporaryDirectory() as root:

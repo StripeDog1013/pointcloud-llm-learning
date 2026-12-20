@@ -6,23 +6,9 @@ ShapeNet Partおよび自前データ用の
 """
 
 from pathlib import Path
-import sys
-
-# common/ を import できるようにする
-sys.path.append(str(Path(__file__).resolve().parents[2]))
-
-from common.utils import (
-    print_header,
-    print_subheader,
-)
 
 import torch
-from torch.utils.data import (
-    DataLoader,
-)
-
-from folder_dataset import LocalPartSegmentationDataset
-from shapenet_dataset import ShapeNetPartDataset
+from torch.utils.data import DataLoader
 
 from config import (
     BATCH_SIZE,
@@ -34,6 +20,14 @@ from config import (
     NUM_POINTS,
     NUM_WORKERS,
 )
+from common.utils import (
+    print_header,
+    print_subheader,
+)
+
+from folder_dataset import LocalPartSegmentationDataset
+from shapenet_dataset import ShapeNetPartDataset
+
 
 SHAPENET_CATEGORY_NAMES = [
     "Airplane",

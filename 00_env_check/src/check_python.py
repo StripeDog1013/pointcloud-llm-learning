@@ -1,4 +1,5 @@
-from utils import print_header, print_python_info
+import config  # src から common を読み込む
+from common.utils import print_header, print_python_info
 
 
 def main():

@@ -1,24 +1,14 @@
 """合成点群3種類をまとめて処理し、説明文の形状名と点数の記載を点検する。"""
 
-import argparse
-
-import torch
-
 from config import SECTION
 from caption_pipeline import generate_caption
 from common.cloud_analysis import CloudAnalysis
-from common.cloud_cli import add_llm_option, load_llm, run_cli, save_result
+from common.cloud_cli import evaluation_options, run_cli, save_result
 from common.cloud_data import DEMO_NAMES, demo_points
-from common.device import get_device
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    add_llm_option(parser)
-    parser.add_argument("--device", default=get_device())
-    args = parser.parse_args()
-    device = torch.device(args.device)
-    llm = load_llm(args.llm, device)
+    device, llm = evaluation_options(__doc__)
     rows = []
     for label, name in enumerate(DEMO_NAMES):
         cloud = CloudAnalysis(demo_points(label, 42), "demo", device)

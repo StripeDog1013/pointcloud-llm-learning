@@ -4,7 +4,7 @@
 
 本セクションでは、PointNet++で学習済みの分類モデルを特徴抽出器（Embedding Model）として利用し、点群データの類似検索（Similarity Search）を行います。
 
-分類モデルの最終分類層は使用せず、中間特徴ベクトル（Embedding）を取得し、それらをFAISSへ登録することで高速な近傍探索を実現します。
+[common/embedding_model.py](../common/embedding_model.py) で分類層の直前の特徴ベクトル（Embedding）を取得し、それらをFAISSへ登録することで高速な近傍探索を実現します。
 
 本章で学ぶ内容
 
@@ -26,11 +26,6 @@
 │
 ├── src/
 │   ├── config.py
-│   ├── dataset.py
-│   ├── model.py
-│   ├── model_utils.py
-│   ├── pointnet2_layers.py
-│   ├── embedding_model.py
 │   ├── embedding_utils.py
 │   ├── test_search.py
 │   ├── build_embeddings.py
@@ -40,6 +35,8 @@
 │
 └── README.md
 ```
+
+07・08は [common/modelnet.py](../common/modelnet.py) で学習用とテスト用の点群を順に連結します。特徴抽出には03と同じ [PointNet++](../common/pointnet2.py) を使い、重みと索引のパスを [common/embedding_paths.py](../common/embedding_paths.py) で決めます。
 
 ---
 

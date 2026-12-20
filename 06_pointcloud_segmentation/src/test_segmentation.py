@@ -10,11 +10,41 @@ import torch
 from torch_geometric.datasets import ShapeNet
 
 import dataset
+from common.pointnet2_layers import query_ball_point
+from dataset_utils import sample_points_and_labels_numpy, sample_points_and_labels_tensor
+from model import PointNet2PartSegmentation
 from segmentation_metrics import calculate_instance_iou, predict_valid_parts, predict_with_confidence
 from shapenet_dataset import ShapeNetPartDataset
 
 
 class SegmentationTests(unittest.TestCase):
+    def test_sampling_keeps_labels_and_features_aligned(self):
+        xyz = np.eye(3, dtype=np.float32)
+        labels = np.arange(3)
+        features = xyz * 2
+        for count in (2, 5):
+            sampled, ids, extra = sample_points_and_labels_numpy(xyz, labels, count, features)
+            np.testing.assert_array_equal(sampled, xyz[ids])
+            np.testing.assert_array_equal(extra, features[ids])
+            sampled, ids, extra = sample_points_and_labels_tensor(
+                torch.from_numpy(xyz), torch.from_numpy(labels), count, torch.from_numpy(features)
+            )
+            torch.testing.assert_close(sampled, torch.from_numpy(xyz)[ids])
+            torch.testing.assert_close(extra, torch.from_numpy(features)[ids])
+
+    def test_segmentation_layers_keep_bias_free_weights(self):
+        model = PointNet2PartSegmentation()
+        for layer in (model.sa1, model.sa2, model.sa3):
+            self.assertTrue(all(conv.bias is None for conv in layer.convs))
+        with self.assertRaises(ValueError):
+            model.sa1(torch.zeros(1, 2, 3), None)
+
+    def test_sparse_ball_query(self):
+        xyz = torch.tensor([[[0., 0., 0.], [3., 0., 0.]]])
+        centers = torch.tensor([[[0., 0., 0.], [5., 0., 0.]]])
+        neighbors = query_ball_point(0.1, 4, xyz, centers)
+        self.assertEqual(neighbors.tolist(), [[[0, 0], [1, 1]]])
+
     def test_selected_categories(self):
         with patch("shapenet_dataset.ShapeNet") as factory:
             source = factory.return_value

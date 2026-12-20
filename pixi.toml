@@ -67,6 +67,7 @@ vqa = { cmd = "python query.py", cwd = "10_pointcloud_vqa/src" }
 pointcloud-agent = { cmd = "python query.py", cwd = "11_pointcloud_agent/src" }
 multimodal-3d-llm = { cmd = "python run_all.py", cwd = "12_multimodal_3d_llm/src" }
 test-point-basics = """
+python 00_env_check/src/test_device.py && \
 python 02_pointnet_classification/src/test_classification.py && \
 python 06_pointcloud_segmentation/src/test_segmentation.py && \
 python 07_pointcloud_embedding_faiss/src/test_search.py && \

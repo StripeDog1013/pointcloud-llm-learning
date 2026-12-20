@@ -13,64 +13,13 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from config import (
-    BATCH_SIZE,
-    CUDA_ID,
-    EMBEDDING_FILE,
-    INDEX_FILE,
-    LABEL_FILE,
-    NORMALIZE_EMBEDDING,
-    NUM_CLASSES,
-    NUM_WORKERS,
-    PHYSICAL_CUDA_ID,
-    POINTNET2_CHECKPOINT_PATH,
-    RANDOM_SEED,
-    USE_CUDA_VISIBLE_DEVICES,
-)
-
-
-# ==============================================================================
-# GPU設定
-# ==============================================================================
-
-if USE_CUDA_VISIBLE_DEVICES:
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(
-        PHYSICAL_CUDA_ID
-    )
-
-
-from model import PointNet2Classifier  # noqa: E402
-
-from dataset import get_all_dataset  # noqa: E402
-from embedding_model import (  # noqa: E402
-    create_embedding_model,
-    freeze_backbone,
-)
-
-
+import config
+from config import BATCH_SIZE, EMBEDDING_FILE, INDEX_FILE, LABEL_FILE, NUM_WORKERS
 from common.device import get_torch_device
-from common.train_utils import (
-    extract_state_dict,
-    load_checkpoint,
-    remove_module_prefix,
-    seed_everything as set_random_seed,
-)
+from common.embedding_model import load_embedding_model
+from common.modelnet import combined_modelnet
+from common.train_utils import seed_everything
 
-
-def get_device() -> torch.device:
-    return get_torch_device(CUDA_ID)
-
-
-def load_backbone(device: torch.device) -> PointNet2Classifier:
-    """03の学習済み重みを読み込んで評価モードにする。"""
-    model = PointNet2Classifier(num_classes=NUM_CLASSES)
-    load_checkpoint(model, None, POINTNET2_CHECKPOINT_PATH)
-    return model.to(device).eval()
-
-
-# ==============================================================================
-# Embedding抽出
-# ==============================================================================
 
 @torch.inference_mode()
 def extract_embeddings(
@@ -225,19 +174,18 @@ def main() -> None:
     """
     Embedding生成処理を実行する。
     """
-    set_random_seed(
-        RANDOM_SEED
-    )
-
-    device = get_device()
+    if config.USE_CUDA_VISIBLE_DEVICES:
+        os.environ["CUDA_VISIBLE_DEVICES"] = str(config.PHYSICAL_CUDA_ID)
+    seed_everything(config.RANDOM_SEED)
+    device = get_torch_device(config.CUDA_ID)
 
     print("=" * 70)
     print("PointNet++ Embedding生成")
     print("=" * 70)
     print(f"Device     : {device}")
-    print(f"Checkpoint : {POINTNET2_CHECKPOINT_PATH}")
+    print(f"Checkpoint : {config.CHECKPOINT_PATH}")
 
-    dataset = get_all_dataset()
+    dataset = combined_modelnet(config)
 
     print(f"Dataset数  : {len(dataset)}")
 
@@ -255,21 +203,7 @@ def main() -> None:
         drop_last=False,
     )
 
-    backbone = load_backbone(
-        device=device,
-    )
-
-    embedding_model = create_embedding_model(
-        backbone=backbone,
-        normalize=NORMALIZE_EMBEDDING,
-    )
-
-    freeze_backbone(
-        embedding_model
-    )
-
-    embedding_model.to(device)
-    embedding_model.eval()
+    embedding_model = load_embedding_model(config, device)
 
     embeddings, labels, indices = (
         extract_embeddings(

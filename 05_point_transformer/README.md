@@ -64,7 +64,7 @@ Transformerの考え方をそのまま点群へ応用したモデルです。
 # フォルダ構成
 
 ```text
-05_point_transformer_classification/
+05_point_transformer/
 ├── checkpoints/
 ├── logs/
 ├── data/
@@ -74,8 +74,6 @@ Transformerの考え方をそのまま点群へ応用したモデルです。
 │   ├── config.py
 │   ├── dataset.py
 │   ├── dataset_utils.py
-│   ├── modelnet_dataset.py
-│   ├── folder_dataset.py
 │   ├── model_utils.py
 │   ├── positional_encoding.py
 │   ├── transformer_layers.py
@@ -93,20 +91,7 @@ Transformerの考え方をそのまま点群へ応用したモデルです。
 
 # 共通ライブラリ
 
-本プロジェクト共通で利用する処理は `common/` フォルダへまとめています。
-
-```text
-common/
-├── device.py
-├── utils.py
-├── path_utils.py
-├── log_utils.py
-├── train_utils.py
-├── point_io.py
-├── point_utils.py
-├── visualize_utils.py
-└── run_utils.py
-```
+02〜05は [データの読み込み](../common/classification_data.py) と [学習・評価](../common/classification.py) を共有します。自前データでは `src/dataset_utils.py` の最遠点サンプリングを使います。モデル内の点間距離と最遠点サンプリングは [common/point_utils.py](../common/point_utils.py) を使います。
 
 ---
 
@@ -311,7 +296,7 @@ Point数を段階的に削減しながら特徴量を増加させます。
 
 ## model_utils.py
 
-Point群操作を実装します。
+近傍探索とグループ化を実装し、距離計算とFPSは共通関数を呼び出します。
 
 内容
 

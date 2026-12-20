@@ -5,25 +5,18 @@ Axis Aligned Bounding Box(AABB)と
 Oriented Bounding Box(OBB)を計算する
 """
 
-from config import DATA_DIR
-
-from utils import (
-    load_point_cloud,
-    print_header,
-    print_point_cloud_info,
-    print_subheader,
-    visualize,
-)
+from config import SAMPLE_PATH
+from common.point_io import load_point_cloud, print_point_cloud_info
+from common.utils import print_header, print_subheader
+from common.visualize_utils import visualize
 
 
 def main():
     print_header("Compute Bounding Box")
 
-    input_path = DATA_DIR / "bun000.ply"
-
     print_subheader("Load Point Cloud")
 
-    point_cloud = load_point_cloud(str(input_path))
+    point_cloud = load_point_cloud(SAMPLE_PATH)
     print_point_cloud_info(point_cloud)
 
     print_subheader("Axis Aligned Bounding Box")

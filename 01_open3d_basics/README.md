@@ -34,8 +34,6 @@
 ├── outputs/
 ├── src/
 │   ├── config.py
-│   ├── device.py
-│   ├── utils.py
 │   ├── create_point_cloud.py
 │   ├── load_point_cloud.py
 │   ├── visualize_point_cloud.py
@@ -53,6 +51,8 @@
 ---
 
 # 使用する点群データ
+
+`src/config.py` の `SAMPLE_PATH` が単一の点群を扱うサンプルの入力です。読み書きは [common/point_io.py](../common/point_io.py)、表示は [common/visualize_utils.py](../common/visualize_utils.py) を使います。
 
 本セクションでは Stanford Bunny を回転させた以下の点群データを使用します。
 

@@ -6,85 +6,31 @@ inference.py
 """
 
 import argparse
-import sys
 from pathlib import Path
 
-import numpy as np
 import torch
-
-# common/ をimportできるようにする
-sys.path.append(
-    str(Path(__file__).resolve().parents[2])
-)
-
-from common.device import (
-    get_device,
-    print_device_info,
-)
-from common.point_io import load_off_points, load_points
-from common.point_utils import (
-    normalize_points_numpy,
-    sample_points_numpy,
-)
-from common.run_utils import timer
-from common.train_utils import load_checkpoint
-from common.utils import (
-    print_header,
-    print_subheader,
-)
 
 from config import (
     CHECKPOINT_DIR,
     CHECKPOINT_NAME,
     CUDA_ID,
     DATASET_TYPE,
-    DROPOUT,
-    NUM_CLASSES,
-    NUM_PART_CLASSES,
     NUM_POINTS,
+)
+from common.device import get_device
+from common.point_io import load_points
+from common.point_utils import preprocess_points
+from common.run_utils import timer
+from common.train_utils import load_trained_model
+from common.utils import (
+    print_header,
+    print_subheader,
 )
 from dataset import get_datasets
 from model import PointNet2PartSegmentation
-from segmentation_metrics import calculate_instance_iou, predict_with_confidence as predict_valid_parts
-
-
-def preprocess_points(
-    points: np.ndarray,
-) -> torch.Tensor:
-    """
-    モデル入力用に点群を前処理する。
-
-    Parameters
-    ----------
-    points:
-        shape = (N, 3)
-
-    Returns
-    -------
-    torch.Tensor
-        shape = (1, NUM_POINTS, 3)
-    """
-    points = sample_points_numpy(
-        points=points,
-        num_points=NUM_POINTS,
-    )
-    # (N, 3) -> (NUM_POINTS, 3)
-
-    points = normalize_points_numpy(
-        points
-    )
-    # points : (NUM_POINTS, 3)
-
-    points_tensor = torch.from_numpy(
-        points
-    ).float()
-    # points_tensor : (NUM_POINTS, 3)
-
-    points_tensor = points_tensor.unsqueeze(0)
-    # (NUM_POINTS, 3)
-    # -> (1, NUM_POINTS, 3)
-
-    return points_tensor
+from segmentation_metrics import (
+    calculate_instance_iou, predict_with_confidence as predict_valid_parts, print_label_summary,
+)
 
 
 def get_category_index(
@@ -270,9 +216,7 @@ def main() -> None:
         )
         # points_numpy : (N, 3)
 
-        points = preprocess_points(
-            points_numpy
-        )
+        points = preprocess_points(points_numpy, NUM_POINTS)
         # points : (1, NUM_POINTS, 3)
 
         features = torch.empty(
@@ -295,13 +239,7 @@ def main() -> None:
     print(f"Points shape  : {points.shape}")
     print(f"Features shape: {features.shape}")
 
-    device = get_device(
-        cuda_id=CUDA_ID,
-    )
-
-    print_device_info(
-        cuda_id=CUDA_ID,
-    )
+    device = get_device(CUDA_ID, verbose=True)
 
     points = points.to(
         device
@@ -325,24 +263,7 @@ def main() -> None:
 
     print_subheader("Load Model")
 
-    model = PointNet2PartSegmentation(
-        num_categories=NUM_CLASSES,
-        num_part_classes=NUM_PART_CLASSES,
-        input_feature_dim=0,
-        dropout=DROPOUT,
-    ).to(device)
-
-    checkpoint = load_checkpoint(
-        model=model,
-        optimizer=None,
-        file_path=checkpoint_path,
-        map_location=device,
-    )
-
-    model.eval()
-
-    print(f"Checkpoint : {checkpoint_path}")
-    print(f"Epoch      : {checkpoint.get('epoch', 'N/A')}")
+    model = load_trained_model(PointNet2PartSegmentation(), checkpoint_path, device)
 
     print_subheader("Predict")
 
@@ -376,26 +297,8 @@ def main() -> None:
         f"{confidence.mean().item():.4f}"
     )
 
-    unique_labels, counts = torch.unique(
-        predictions,
-        return_counts=True,
-    )
-    # unique_labels : (U,)
-    # counts        : (U,)
-
     print_subheader("Prediction Summary")
-
-    for part_index, count in zip(
-        unique_labels.tolist(),
-        counts.tolist(),
-    ):
-        ratio = count / predictions.numel()
-
-        print(
-            f"Part {part_index:02d}: "
-            f"{count:5d} points "
-            f"({ratio:.2%})"
-        )
+    print_label_summary(predictions)
 
     if target_labels is not None:
         target_labels = target_labels.to(

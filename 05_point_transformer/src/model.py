@@ -20,6 +20,7 @@ from config import (
 )
 from transformer_layers import PointTransformerBlock
 from transition_down import TransitionDown
+from common.train_utils import count_parameters
 
 
 class PointFeatureEmbedding(nn.Module):
@@ -273,19 +274,6 @@ class PointTransformerClassifier(nn.Module):
         )
 
         return logits
-
-
-def count_parameters(
-    model: nn.Module,
-) -> int:
-    """
-    学習対象パラメータ数を返す。
-    """
-    return sum(
-        parameter.numel()
-        for parameter in model.parameters()
-        if parameter.requires_grad
-    )
 
 
 def main():

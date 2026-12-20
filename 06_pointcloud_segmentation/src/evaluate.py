@@ -10,35 +10,22 @@ evaluate.py
 - Category mIoU
 """
 
-import sys
 from pathlib import Path
 
 import torch.nn as nn
-
-# common/ をimportできるようにする
-sys.path.append(
-    str(Path(__file__).resolve().parents[2])
-)
-
-from common.device import (
-    get_device,
-    print_device_info,
-)
-from common.run_utils import timer
-from common.train_utils import load_checkpoint
-from common.utils import (
-    print_header,
-    print_subheader,
-)
 
 from config import (
     CHECKPOINT_DIR,
     CHECKPOINT_NAME,
     CUDA_ID,
     DATASET_TYPE,
-    DROPOUT,
-    NUM_CLASSES,
-    NUM_PART_CLASSES,
+)
+from common.device import get_device
+from common.run_utils import timer
+from common.train_utils import load_trained_model
+from common.utils import (
+    print_header,
+    print_subheader,
 )
 from dataset import get_dataloaders
 from model import PointNet2PartSegmentation
@@ -51,13 +38,7 @@ def main() -> None:
         "Evaluate PointNet++ Part Segmentation"
     )
 
-    device = get_device(
-        cuda_id=CUDA_ID,
-    )
-
-    print_device_info(
-        cuda_id=CUDA_ID,
-    )
+    device = get_device(CUDA_ID, verbose=True)
 
     print_subheader("Create DataLoader")
 
@@ -96,28 +77,8 @@ def main() -> None:
 
     print_subheader("Load Model")
 
-    model = PointNet2PartSegmentation(
-        num_categories=NUM_CLASSES,
-        num_part_classes=NUM_PART_CLASSES,
-        input_feature_dim=0,
-        dropout=DROPOUT,
-    ).to(device)
-
-    checkpoint_path = (
-        Path(CHECKPOINT_DIR)
-        / CHECKPOINT_NAME
-    )
-
-    checkpoint = load_checkpoint(
-        model=model,
-        optimizer=None,
-        file_path=checkpoint_path,
-        map_location=device,
-    )
-
-    print(f"Checkpoint : {checkpoint_path}")
-    print(f"Epoch      : {checkpoint.get('epoch', 'N/A')}")
-    print(f"Loss       : {checkpoint.get('loss', float('nan')):.4f}")
+    checkpoint_path = Path(CHECKPOINT_DIR) / CHECKPOINT_NAME
+    model = load_trained_model(PointNet2PartSegmentation(), checkpoint_path, device)
 
     criterion = nn.CrossEntropyLoss()
 

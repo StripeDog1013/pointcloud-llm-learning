@@ -4,18 +4,16 @@ config.py
 PointNet++ Segmentation設定
 """
 
-# ==============================================================================
-# GPU
-# ==============================================================================
+import sys
+from pathlib import Path
 
-# 使用する論理CUDAデバイスID
-CUDA_ID = 0
-
-# CUDA_VISIBLE_DEVICESで指定する物理GPU ID
-PHYSICAL_CUDA_ID = 0
-
-# Trueの場合、CUDA_VISIBLE_DEVICESを設定する
-USE_CUDA_VISIBLE_DEVICES = True
+SECTION = Path(__file__).resolve().parents[1]
+sys.path.append(str(SECTION.parent))
+from common.defaults import (
+    CUDA_ID, LEARNING_RATE, NUM_WORKERS, RANDOM_SEED, WEIGHT_DECAY,
+    SA1_NUM_POINTS, SA1_NUM_SAMPLES, SA1_RADIUS,
+    SA2_NUM_POINTS, SA2_NUM_SAMPLES, SA2_RADIUS,
+)
 
 # ==============================================================================
 # Dataset
@@ -60,15 +58,15 @@ NUM_PART_CLASSES = 50
 
 SA_CONFIG = [
     {
-        "npoint": 512,
-        "radius": 0.2,
-        "nsample": 32,
+        "npoint": SA1_NUM_POINTS,
+        "radius": SA1_RADIUS,
+        "nsample": SA1_NUM_SAMPLES,
         "mlp": [64, 64, 128],
     },
     {
-        "npoint": 128,
-        "radius": 0.4,
-        "nsample": 64,
+        "npoint": SA2_NUM_POINTS,
+        "radius": SA2_RADIUS,
+        "nsample": SA2_NUM_SAMPLES,
         "mlp": [128, 128, 256],
     },
 ]
@@ -97,14 +95,6 @@ MODEL_NAME = "pointnet2_segmentation"
 BATCH_SIZE = 16
 
 EPOCHS = 200
-
-LEARNING_RATE = 1e-3
-
-WEIGHT_DECAY = 1e-4
-
-NUM_WORKERS = 4
-
-RANDOM_SEED = 42
 
 # ==============================================================================
 # Checkpoint

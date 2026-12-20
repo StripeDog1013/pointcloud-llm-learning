@@ -1,25 +1,6 @@
-"""点群のサンプリングと正規化。"""
+"""自前の点群ファイル用にNumPyで最遠点サンプリングを行う。"""
 
-import sys
-from pathlib import Path
-
-sys.path.append(str(Path(__file__).resolve().parents[2]))
 import numpy as np
-from common.point_utils import normalize_points_numpy, normalize_points_tensor
-
-
-def sample_points_numpy(
-    points: np.ndarray,
-    num_points: int,
-) -> np.ndarray:
-    """
-    NumPy点群をFarthest Point Samplingでサンプリングする。
-    """
-
-    return farthest_point_sample_numpy(
-        points,
-        num_points,
-    )
 
 
 def farthest_point_sample_numpy(

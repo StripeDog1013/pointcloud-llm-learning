@@ -7,20 +7,16 @@ NumPy配列から点群を作成する
 import numpy as np
 import open3d as o3d
 
-from utils import (
-    create_output_dir,
-    print_header,
-    print_point_cloud_info,
-    save_point_cloud,
-    visualize,
-)
+from config import OUTPUT_DIR
+from common.point_io import print_point_cloud_info, save_point_cloud
+from common.utils import print_header
+from common.visualize_utils import visualize
 
 
 def main():
     print_header("Create Point Cloud")
 
-    output_dir = create_output_dir()
-    output_path = output_dir / "created_point_cloud.ply"
+    output_path = OUTPUT_DIR / "created_point_cloud.ply"
 
     points = np.array(
         [
@@ -56,7 +52,7 @@ def main():
 
     print_point_cloud_info(point_cloud)
 
-    save_point_cloud(point_cloud, str(output_path))
+    save_point_cloud(point_cloud, output_path)
     print(f"Saved : {output_path}")
 
     visualize(

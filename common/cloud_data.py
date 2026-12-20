@@ -1,28 +1,22 @@
 """09〜12で使う点群と、02・03・07の学習成果の読み込み。"""
 
-from importlib import import_module
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 
+from common.defaults import EMBEDDING_DIM, NUM_POINTS
+from common.embedding_paths import EMBEDDING_FILE, INDEX_FILE, LABEL_FILE, pointnet2_checkpoint
 from common.modelnet import ModelNetSplit, modelnet_names, modelnet_root
-from common.path_utils import get_project_root
 from common.point_io import load_point_cloud
 from common.point_utils import normalize_points_numpy, sample_points_numpy
-from common.train_utils import load_checkpoint
+from common.pointnet2 import load_pointnet2
 
-ROOT = get_project_root()
-SECTION07 = ROOT / "07_pointcloud_embedding_faiss"
 DEMO_NAMES = ("球", "直方体", "円柱")
-# 07のget_all_dataset()はtrain、testの順に結合する。
+# combined_modelnet()はtrain、testの順に結合する。
 SPLIT_SIZES = {"modelnet10": (3991, 908), "modelnet40": (9843, 2468)}
 DATASETS = ("demo", *SPLIT_SIZES)
-NUM_POINTS = 1024
-
-# 章名が数字で始まるため、通常のfrom文の代わりにimport_moduleを使う。
-RAG = "08_pointcloud_rag.src"
 
 
 def demo_points(label: int, seed: int, count: int = NUM_POINTS) -> np.ndarray:
@@ -88,14 +82,12 @@ def test_points(dataset: str, index: int) -> np.ndarray:
 def encode_pointnet(
     xyz: np.ndarray, dataset: str, device: torch.device
 ) -> tuple[np.ndarray, dict]:
-    """03の重みと08のPointNet++で正規化特徴と分類候補を同時に求める。"""
+    """03で学習したPointNet++で正規化特徴と分類候補を同時に求める。"""
     names = class_names(dataset)
-    path = ROOT / "03_pointnet2_classification/checkpoints" / f"pointnet2_best_{len(names)}.pth"
+    path = pointnet2_checkpoint(dataset)
     if not path.is_file():
         raise FileNotFoundError(f"03で{dataset}を学習してください。{path}")
-    model = import_module(f"{RAG}.model").PointNet2Classifier(num_classes=len(names))
-    load_checkpoint(model, None, path)
-    model.to(device).eval()
+    model = load_pointnet2(path, len(names), device)
 
     if len(xyz) != NUM_POINTS:
         xyz = sample_points_numpy(xyz, NUM_POINTS)
@@ -109,18 +101,16 @@ def encode_pointnet(
 
 def load_embeddings(dataset: str) -> tuple[np.ndarray, np.ndarray]:
     """07で保存した配列が同じModelNetのtrain + test順かを検証する。"""
-    directory = SECTION07 / "embeddings"
-    if not (directory / "embeddings.npy").is_file():
-        raise FileNotFoundError(f"07でbuild_embeddings.pyを実行してください。{directory}")
+    if not EMBEDDING_FILE.is_file():
+        raise FileNotFoundError(f"07でbuild_embeddings.pyを実行してください。{EMBEDDING_FILE.parent}")
     features, labels, indices = (
-        np.load(directory / f"{name}.npy", allow_pickle=False)
-        for name in ("embeddings", "labels", "indices")
+        np.load(path, allow_pickle=False) for path in (EMBEDDING_FILE, LABEL_FILE, INDEX_FILE)
     )
     train, test = SPLIT_SIZES[dataset]
     size = train + test
     names = class_names(dataset)
     if (
-        features.shape != (size, 1024)
+        features.shape != (size, EMBEDDING_DIM)
         or labels.shape != (size,)
         or labels.dtype.kind not in "iu"
         or not np.array_equal(indices, np.arange(size))

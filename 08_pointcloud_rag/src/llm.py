@@ -16,6 +16,8 @@ if __package__:
 else:
     import config
 
+from common.device import get_torch_device
+
 
 class LocalLLM:
     """
@@ -42,7 +44,7 @@ class LocalLLM:
         self.device = (
             device
             if device is not None
-            else self._get_device()
+            else get_torch_device(config.CUDA_ID)
         )
 
         print(
@@ -70,23 +72,6 @@ class LocalLLM:
         )
 
         self.model.eval()
-
-    @staticmethod
-    def _get_device() -> torch.device:
-        """
-        使用デバイスを取得する。
-        """
-        if torch.cuda.is_available():
-            return torch.device(
-                f"cuda:{config.CUDA_ID}"
-            )
-
-        if (
-            torch.backends.mps.is_available()
-        ):
-            return torch.device("mps")
-
-        return torch.device("cpu")
 
     def _get_dtype(
         self,
